@@ -7,8 +7,7 @@ import UIKit
 /// (1–3 letters) always getting one bold letter.
 enum BionicText {
     /// Builds an `AttributedString` where the fixation prefix of each word is made
-    /// heavier. WHICH letters are bolded is fixed by the standard bionic rule and
-    /// never changes; `boldFont` only controls how dark/heavy that fixation looks.
+    /// heavier. WHICH letters are bolded is fixed by the standard bionic rule.
     /// The rest of each word inherits the surrounding font.
     static func attributed(_ text: String, boldFont: Font? = nil) -> AttributedString {
         var result = AttributedString()
@@ -32,17 +31,14 @@ enum BionicText {
         return result
     }
 
-    /// The "Bold strength" slider (0...1) maps to the DARKNESS of the fixation
-    /// only. It returns a serif font at the given text style whose weight scales
-    /// continuously from a light bold to black — it does not change which letters
-    /// are bolded. `nil` strength callers can pass the returned font as `boldFont`.
-    static func boldFont(forStrength s: Double, textStyle: UIFont.TextStyle = .body) -> Font {
-        let c = min(max(s, 0), 1)
-        let weightValue = 0.23 + 0.40 * c          // ~light-bold … ~black
+    /// The serif font used for the bolded fixation: the heaviest weight iOS
+    /// offers (black). There's no heavier system weight, and SwiftUI `Text`
+    /// doesn't render stroke attributes, so this is as bold as the fixation gets.
+    static func boldFont(textStyle: UIFont.TextStyle = .body) -> Font {
         let base = UIFont.preferredFont(forTextStyle: textStyle)
         let serif = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
         let weighted = serif.addingAttributes([
-            .traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight(weightValue)]
+            .traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.black]
         ])
         return Font(UIFont(descriptor: weighted, size: base.pointSize))
     }

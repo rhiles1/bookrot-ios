@@ -5,7 +5,6 @@ struct ReaderView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var vm: ReaderViewModel
     @AppStorage("settings.bionicReading") private var bionicReading = false
-    @AppStorage("settings.bionicStrength") private var bionicStrength = 0.6
     @State private var showSummary = false
     @State private var confirmRestart = false
 
@@ -155,7 +154,7 @@ struct ReaderView: View {
                     .padding(.top, 8)
                 ForEach(vm.chapter.units) { unit in
                     UnitView(unit: unit, read: vm.isRead(unit),
-                             bionic: bionicReading, bionicStrength: bionicStrength) {
+                             bionic: bionicReading) {
                         guard interactionReady else { return }
                         vm.tapUnit(unit)
                     }
@@ -265,7 +264,6 @@ private struct UnitView: View {
     let unit: ReadingUnit
     let read: Bool
     let bionic: Bool
-    let bionicStrength: Double
     let onTap: () -> Void
 
     var body: some View {
@@ -292,7 +290,7 @@ private struct UnitView: View {
         if bionic {
             Text(BionicText.attributed(
                 unit.text,
-                boldFont: BionicText.boldFont(forStrength: bionicStrength, textStyle: .body)))
+                boldFont: BionicText.boldFont(textStyle: .body)))
         } else {
             Text(unit.text)
         }
