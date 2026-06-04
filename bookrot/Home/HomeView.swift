@@ -13,6 +13,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     topBar
                     greetingBlock
+                    streakCard
                     passageCard
                     continueReading
                     weeklyCard
@@ -63,6 +64,64 @@ struct HomeView: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
         }
+    }
+
+    // MARK: Streak
+
+    private var streakCard: some View {
+        HStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .fill(vm.streak > 0 ? AnyShapeStyle(flameGradient)
+                                        : AnyShapeStyle(Color(.systemGray5)))
+                    .frame(width: 56, height: 56)
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(vm.streak > 0 ? .white : Color.secondary)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(vm.streak == 0
+                     ? "No streak yet"
+                     : "\(vm.streak) day\(vm.streak == 1 ? "" : "s")")
+                    .font(.title2.weight(.bold))
+                    .contentTransition(.numericText(value: Double(vm.streak)))
+                Text(streakSubtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            weekDots
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(card)
+    }
+
+    private var streakSubtitle: String {
+        if vm.streak == 0 { return "Read today to start a streak" }
+        if vm.readToday { return "Read today — keep it going!" }
+        return "Read today to keep your streak"
+    }
+
+    private var weekDots: some View {
+        HStack(spacing: 7) {
+            ForEach(vm.week) { day in
+                VStack(spacing: 4) {
+                    Circle()
+                        .fill(day.units > 0 ? AnyShapeStyle(flameGradient)
+                                            : AnyShapeStyle(Color(.systemGray5)))
+                        .frame(width: 9, height: 9)
+                    Text(day.date.formatted(.dateTime.weekday(.narrow)))
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+    }
+
+    private var flameGradient: LinearGradient {
+        LinearGradient(colors: [Color.orange, Color(red: 0.93, green: 0.26, blue: 0.21)],
+                       startPoint: .top, endPoint: .bottom)
     }
 
     // MARK: Passage of the day

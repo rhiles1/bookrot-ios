@@ -51,6 +51,35 @@ public enum ReadingStatsStore {
         load(defaults).values.reduce(0, +)
     }
 
+    /// Number of consecutive days, ending on the most recent reading day, on which
+    /// at least one unit was read. Today counts if you've read today; otherwise the
+    /// streak is measured up to yesterday (a grace day so it doesn't read "broken"
+    /// before you've opened a book today). Returns 0 if nothing was read today or
+    /// yesterday.
+    public static func currentStreak(asOf now: Date = Date(),
+                                     calendar: Calendar = .current,
+                                     defaults: UserDefaults = .standard) -> Int {
+        let dict = load(defaults)
+        func didRead(_ day: Date) -> Bool {
+            (dict[LedgerController.dayKey(day, calendar: calendar)] ?? 0) > 0
+        }
+        let today = calendar.startOfDay(for: now)
+        var anchor = today
+        if !didRead(today) {
+            guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+                  didRead(yesterday) else { return 0 }
+            anchor = yesterday
+        }
+        var count = 0
+        var day = anchor
+        while didRead(day) {
+            count += 1
+            guard let prev = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            day = prev
+        }
+        return count
+    }
+
     public struct DayCount: Identifiable, Equatable, Sendable {
         public let date: Date
         public let units: Int

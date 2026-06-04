@@ -11,6 +11,8 @@ final class HomeViewModel {
     var passageSource: String = ""
     var books: [BookProgress] = []
     var week: [ReadingStatsStore.DayCount] = []
+    var streak: Int = 0
+    var readToday: Bool = false
     var totalUnitsRead: Int = 0
     var libraryTotalUnits: Int = 0
     var balanceText: String = LedgerState.minutesText(0)
@@ -55,6 +57,8 @@ final class HomeViewModel {
             .sorted { ($0.lastReadAt ?? .distantPast) > ($1.lastReadAt ?? .distantPast) }
 
         week = ReadingStatsStore.lastDays(7, endingOn: now)
+        streak = ReadingStatsStore.currentStreak(asOf: now)
+        readToday = ReadingStatsStore.units(on: now) > 0
 
         if let unit = Self.passageOfTheDay(from: library, on: now) {
             passageText = unit.text
