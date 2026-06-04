@@ -2,11 +2,17 @@ import SwiftUI
 import BookrotKit
 
 struct ReaderView: View {
+    @Environment(\.dismiss) private var dismiss
     @State private var vm: ReaderViewModel
     @AppStorage("settings.bionicReading") private var bionicReading = false
     @AppStorage("settings.bionicStrength") private var bionicStrength = 0.6
     @State private var showSummary = false
     @State private var confirmRestart = false
+
+    /// Constant insets reserved for the floating chrome so the page text never
+    /// shifts when the bars fade in/out.
+    private let topBarHeight: CGFloat = 50
+    private let bottomBarHeight: CGFloat = 64
     /// Immersive mode: hide the nav bar, tab bar, and bottom reader bar so the
     /// page fills the screen. Tap the page (or swipe down) to bring chrome back.
     @State private var chromeHidden = false
@@ -29,19 +35,23 @@ struct ReaderView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .top) {
             chapterScroll
+            topBar
+                .offset(y: chromeHidden ? -(topBarHeight + 12) : 0)
+                .opacity(chromeHidden ? 0 : 1)
+                .allowsHitTesting(!chromeHidden)
         }
-        .navigationTitle(vm.book.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar, .tabBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { readerMenu }
+        .overlay(alignment: .bottom) {
+            chapterNav
+                .offset(y: chromeHidden ? (bottomBarHeight + 12) : 0)
+                .opacity(chromeHidden ? 0 : 1)
+                .allowsHitTesting(!chromeHidden)
         }
-        .statusBarHidden(chromeHidden)
-        .safeAreaInset(edge: .bottom) {
-            if !chromeHidden { chapterNav }
-        }
+        // Custom chrome floats over a fixed-inset page, so the system bars never
+        // reflow the text. They stay hidden for the whole reader session.
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar, .tabBar)
         .overlay {
             if vm.showComprehensionPrompt { comprehensionOverlay }
         }
@@ -99,6 +109,31 @@ struct ReaderView: View {
             }
     }
 
+    private var topBar: some View {
+        HStack(spacing: 8) {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.left")
+                    .font(.body.weight(.semibold))
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Text(vm.book.title)
+                .font(.headline)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 4)
+            readerMenu
+                .font(.title3)
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .padding(.horizontal, 10)
+        .frame(height: topBarHeight)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+
     private var readerMenu: some View {
         Menu {
             Button { showSummary = true } label: {
@@ -127,8 +162,11 @@ struct ReaderView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, chromeHidden ? 12 : 0)
-            .padding(.bottom, 24)
+            // Constant insets reserve room for the floating bars so the page
+            // sits in the same place whether or not the chrome is showing, and
+            // the bars never cover the first/last lines.
+            .padding(.top, topBarHeight + 8)
+            .padding(.bottom, bottomBarHeight + 16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { toggleChrome() }
@@ -187,7 +225,6 @@ struct ReaderView: View {
         .padding(.top, 6)
         .padding(.bottom, 2)
         .background(.bar)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     private func chapterArrow(_ systemName: String, enabled: Bool, action: @escaping () -> Void) -> some View {
