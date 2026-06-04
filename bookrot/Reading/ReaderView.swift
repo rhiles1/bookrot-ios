@@ -51,6 +51,9 @@ struct ReaderView: View {
         // reflow the text. They stay hidden for the whole reader session.
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar, .tabBar)
+        // Re-enable the system's interactive swipe-back (left edge → exit book)
+        // even though the back button is hidden. Smooth, half-swipe cancelable.
+        .background(InteractiveSwipeBack())
         .overlay {
             if vm.showComprehensionPrompt { comprehensionOverlay }
         }
@@ -89,20 +92,13 @@ struct ReaderView: View {
             }
             .onEnded { value in
                 guard interactionReady else { return }
-                let dx = value.translation.width
-                let dy = value.translation.height
-                if abs(dx) > abs(dy), abs(dx) > 50 {
-                    // Horizontal swipe → chapter navigation (right = next).
-                    withAnimation(OnboardingTheme.smooth) {
-                        dx > 0 ? vm.goNextChapter() : vm.goPrevChapter()
-                    }
-                    return
-                }
-                if abs(value.velocity.height) > fastSwipeVelocity {
-                    // Fast vertical flick → reveal chrome and hold it open.
+                // Vertical only: fast flick reveals chrome, calm scrolling
+                // settles back into immersion. (Horizontal swipes are reserved
+                // for the system's interactive swipe-back to exit the book.)
+                if abs(value.velocity.height) > fastSwipeVelocity,
+                   abs(value.velocity.height) > abs(value.velocity.width) {
                     revealChrome(pause: 4)
                 } else {
-                    // Calm/slow scrolling settles back into immersion shortly.
                     scheduleImmerse(after: 0.8)
                 }
             }
@@ -135,6 +131,8 @@ struct ReaderView: View {
 
     private var readerMenu: some View {
         Menu {
+            chapterMenu
+            Divider()
             Button { showSummary = true } label: {
                 Label("View summary", systemImage: "text.justify.left")
             }
@@ -143,6 +141,43 @@ struct ReaderView: View {
             }
         } label: {
             Image(systemName: "ellipsis.circle")
+        }
+    }
+
+    /// Submenu for jumping to any chapter. Long books (e.g. the Bible) are
+    /// bucketed into ranges so the menu stays navigable.
+    @ViewBuilder
+    private var chapterMenu: some View {
+        let chapters = vm.book.chapters
+        Menu {
+            if chapters.count > 40 {
+                let bucket = 25
+                ForEach(Array(stride(from: 0, to: chapters.count, by: bucket)), id: \.self) { start in
+                    let end = min(start + bucket, chapters.count)
+                    Menu("Chapters \(start + 1)–\(end)") {
+                        chapterButtons(start..<end)
+                    }
+                }
+            } else {
+                chapterButtons(0..<chapters.count)
+            }
+        } label: {
+            Label("Go to chapter", systemImage: "list.bullet")
+        }
+    }
+
+    @ViewBuilder
+    private func chapterButtons(_ range: Range<Int>) -> some View {
+        ForEach(range, id: \.self) { i in
+            Button {
+                withAnimation(OnboardingTheme.smooth) { vm.goToChapter(i) }
+            } label: {
+                if i == vm.chapterIndex {
+                    Label(vm.book.chapters[i].title, systemImage: "checkmark")
+                } else {
+                    Text(vm.book.chapters[i].title)
+                }
+            }
         }
     }
 
@@ -293,6 +328,31 @@ private struct UnitView: View {
                 boldFont: BionicText.boldFont(textStyle: .body)))
         } else {
             Text(unit.text)
+        }
+    }
+}
+
+/// Re-enables UIKit's interactive pop (edge swipe-back) for a pushed screen whose
+/// navigation back button is hidden. Gives the smooth, half-swipe-cancelable
+/// "drag from the left edge to go back" gesture for free.
+private struct InteractiveSwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Enabler { Enabler() }
+    func updateUIViewController(_ uiViewController: Enabler, context: Context) {}
+
+    final class Enabler: UIViewController, UIGestureRecognizerDelegate {
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            guard let pop = navigationController?.interactivePopGestureRecognizer else { return }
+            pop.isEnabled = true
+            pop.delegate = self
+        }
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            (navigationController?.viewControllers.count ?? 0) > 1
+        }
+        // Let the edge-pan begin alongside the page's own scroll/drag gestures.
+        func gestureRecognizer(_ g: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            true
         }
     }
 }

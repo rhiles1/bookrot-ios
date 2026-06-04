@@ -138,6 +138,13 @@ final class ReaderViewModel {
         persistProgress()
     }
 
+    /// Jump directly to a chapter (from the menu's chapter picker).
+    func goToChapter(_ index: Int) {
+        guard index >= 0, index < book.chapters.count, index != chapterIndex else { return }
+        chapterIndex = index
+        persistProgress()
+    }
+
     private func persistProgress() {
         progress.lastChapterIndex = chapterIndex
         ReadingProgressStore.save(progress, bookID: book.id)
