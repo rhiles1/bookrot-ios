@@ -5,6 +5,7 @@ struct SettingsView: View {
     @State private var vm = SettingsViewModel()
     @AppStorage("settings.showDebugTab") private var showDebugTab = false
     @AppStorage("settings.bionicReading") private var bionicReading = false
+    @AppStorage("settings.bionicStrength") private var bionicStrength = 0.6
     @AppStorage("settings.appearance") private var appearance: AppAppearance = .system
 
     /// Resets onboarding and routes back to it (provided by RootView).
@@ -67,15 +68,32 @@ struct SettingsView: View {
                 Section {
                     Toggle("Bionic reading", isOn: $bionicReading)
                     if bionicReading {
-                        Text(BionicText.attributed("Bionic reading bolds the start of each word to guide your eyes.",
-                                                   boldFont: .system(.subheadline, design: .serif, weight: .black)))
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("Bold strength")
+                                Spacer()
+                                Text("\(Int((bionicStrength * 100).rounded()))%")
+                                    .foregroundStyle(OnboardingTheme.accent)
+                                    .monospacedDigit()
+                            }
+                            Slider(value: $bionicStrength, in: 0...1)
+                                .tint(OnboardingTheme.accent)
+                                .sensoryFeedback(.selection, trigger: Int((bionicStrength * 20).rounded()))
+                        }
+                        .padding(.vertical, 2)
+
+                        Text(BionicText.attributed(
+                            "Bionic reading bolds the start of each word to guide your eyes.",
+                            ratio: BionicText.ratio(forStrength: bionicStrength),
+                            boldFont: .system(.subheadline, design: .serif,
+                                              weight: BionicText.weight(forStrength: bionicStrength))))
                             .font(.system(.subheadline, design: .serif))
                             .foregroundStyle(.secondary)
                     }
                 } header: {
                     Text("Reading")
                 } footer: {
-                    Text("Bolds the first few letters of each word as fixation points, which some readers find faster and easier to focus on. Applies to the reader.")
+                    Text("Bolds the first few letters of each word as fixation points, which some readers find faster and easier to focus on. Drag Bold strength to taste. Applies to the reader.")
                 }
 
                 Section {

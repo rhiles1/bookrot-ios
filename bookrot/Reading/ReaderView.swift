@@ -4,14 +4,31 @@ import BookrotKit
 struct ReaderView: View {
     @State private var vm: ReaderViewModel
     @AppStorage("settings.bionicReading") private var bionicReading = false
+    @AppStorage("settings.bionicStrength") private var bionicStrength = 0.6
     @State private var showSummary = false
     @State private var confirmRestart = false
-    /// Immersive mode: hide the nav bar + bottom bar so the page fills the screen.
-    /// Tap the page (or swipe down) to bring the chrome back.
+    /// Immersive mode: hide the nav bar, tab bar, and bottom reader bar so the
+    /// page fills the screen. Tap the page (or swipe down) to bring chrome back.
     @State private var chromeHidden = false
     /// Briefly false right after the view appears so the tap that navigated into
     /// the reader can't leak through and toggle chrome / mark a unit read.
     @State private var interactionReady = false
+
+    // Auto-immersion: derive scroll velocity from the content offset to decide
+    // when to fade chrome away (calm reading) or bring it back (fast scrolling).
+    @State private var lastOffset: CGFloat = 0
+    @State private var lastOffsetTime = Date()
+    @State private var calmTask: Task<Void, Never>?
+    /// Ignore offset changes briefly after a chrome toggle (layout shift would
+    /// otherwise read as a huge "scroll").
+    @State private var suppressScrollUntil = Date.distantPast
+    /// After the user explicitly reveals chrome, hold off auto-immersion so it
+    /// doesn't immediately re-hide on them.
+    @State private var autoImmersePausedUntil = Date.distantPast
+
+    /// Points/second above which a scroll counts as a "fast flick" → exit
+    /// immersion. Tunable; reading scrolls sit well below this.
+    private let fastScrollThreshold: CGFloat = 1400
 
     init(book: Book) {
         _vm = State(wrappedValue: ReaderViewModel(book: book))
@@ -23,7 +40,7 @@ struct ReaderView: View {
         }
         .navigationTitle(vm.book.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar)
+        .toolbar(chromeHidden ? .hidden : .visible, for: .navigationBar, .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { readerMenu }
         }
@@ -46,7 +63,12 @@ struct ReaderView: View {
         .task {
             try? await Task.sleep(for: .milliseconds(350))
             interactionReady = true
+            scheduleCalmImmersion()
         }
+        .onDisappear { calmTask?.cancel() }
+        // Failsafe: tapping the same sentence repeatedly (e.g. trying to escape)
+        // toggles immersion so the chrome — and the back button — come back.
+        .onChange(of: vm.immersionToggleRequests) { _, _ in toggleChrome() }
         .gesture(
             DragGesture(minimumDistance: 30)
                 .onEnded { value in
@@ -61,7 +83,7 @@ struct ReaderView: View {
                         }
                     } else if dy > 50, chromeHidden {
                         // Swipe down while immersed → bring the chrome back.
-                        toggleChrome()
+                        setChrome(false, userInitiated: true)
                     }
                 }
         )
@@ -87,7 +109,8 @@ struct ReaderView: View {
                     .font(.system(.title2, design: .serif).weight(.bold))
                     .padding(.top, 8)
                 ForEach(vm.chapter.units) { unit in
-                    UnitView(unit: unit, read: vm.isRead(unit), bionic: bionicReading) {
+                    UnitView(unit: unit, read: vm.isRead(unit),
+                             bionic: bionicReading, bionicStrength: bionicStrength) {
                         guard interactionReady else { return }
                         vm.tapUnit(unit)
                     }
@@ -99,14 +122,62 @@ struct ReaderView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { toggleChrome() }
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(
+                        key: ScrollOffsetKey.self,
+                        value: geo.frame(in: .named("readerScroll")).minY)
+                }
+            )
         }
+        .coordinateSpace(name: "readerScroll")
+        .onPreferenceChange(ScrollOffsetKey.self) { handleScroll($0) }
         .id(vm.chapterIndex)
         .transition(.opacity)
     }
 
+    // MARK: Immersion control
+
     private func toggleChrome() {
         guard interactionReady else { return }
-        withAnimation(OnboardingTheme.smooth) { chromeHidden.toggle() }
+        setChrome(!chromeHidden, userInitiated: true)
+    }
+
+    /// Single entry point for changing chrome visibility. Suppresses the scroll
+    /// reading caused by the resulting layout shift, and (when the user reveals
+    /// chrome) pauses auto-immersion so it doesn't snap shut again.
+    private func setChrome(_ hidden: Bool, userInitiated: Bool) {
+        guard chromeHidden != hidden else { return }
+        suppressScrollUntil = Date().addingTimeInterval(0.45)
+        if userInitiated && !hidden {
+            autoImmersePausedUntil = Date().addingTimeInterval(6)
+        }
+        withAnimation(OnboardingTheme.smooth) { chromeHidden = hidden }
+    }
+
+    private func handleScroll(_ offset: CGFloat) {
+        let now = Date()
+        defer { lastOffset = offset; lastOffsetTime = now }
+        guard interactionReady, now >= suppressScrollUntil else { return }
+        let dt = now.timeIntervalSince(lastOffsetTime)
+        guard dt > 0.001 else { return }
+        let velocity = abs(offset - lastOffset) / CGFloat(dt)   // points/second
+        if velocity > fastScrollThreshold, chromeHidden {
+            // Rapid flick → user wants out of immersion.
+            setChrome(false, userInitiated: false)
+        }
+        scheduleCalmImmersion()
+    }
+
+    /// After a beat of calm (no fast scrolling), fade chrome away for immersion.
+    private func scheduleCalmImmersion() {
+        calmTask?.cancel()
+        calmTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.6))
+            guard !Task.isCancelled, interactionReady else { return }
+            guard Date() >= autoImmersePausedUntil else { return }
+            if !chromeHidden { setChrome(true, userInitiated: false) }
+        }
     }
 
     private var chapterNav: some View {
@@ -166,6 +237,7 @@ private struct UnitView: View {
     let unit: ReadingUnit
     let read: Bool
     let bionic: Bool
+    let bionicStrength: Double
     let onTap: () -> Void
 
     var body: some View {
@@ -182,12 +254,6 @@ private struct UnitView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 6).padding(.horizontal, 8)
-            .overlay(alignment: .trailing) {
-                if read {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.caption).foregroundStyle(OnboardingTheme.accent).padding(.trailing, 4)
-                }
-            }
         }
         .buttonStyle(.plain)
         .animation(OnboardingTheme.smooth, value: read)
@@ -196,10 +262,20 @@ private struct UnitView: View {
     @ViewBuilder
     private var unitText: some View {
         if bionic {
-            Text(BionicText.attributed(unit.text,
-                                       boldFont: .system(.body, design: .serif, weight: .black)))
+            Text(BionicText.attributed(
+                unit.text,
+                ratio: BionicText.ratio(forStrength: bionicStrength),
+                boldFont: .system(.body, design: .serif,
+                                  weight: BionicText.weight(forStrength: bionicStrength))))
         } else {
             Text(unit.text)
         }
+    }
+}
+
+private struct ScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
     }
 }

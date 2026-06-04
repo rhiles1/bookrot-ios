@@ -38,7 +38,7 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selection) {
             LibraryView()
-                .tabItem { Label("Read", systemImage: "book.fill") }
+                .tabItem { Label("Library", systemImage: "book.fill") }
                 .tag(1)
             HomeView(openRead: { selection = 1 }, openSettings: { selection = 2 })
                 .tabItem { Label("Home", systemImage: "house.fill") }

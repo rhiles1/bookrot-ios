@@ -12,9 +12,17 @@ final class ReaderViewModel {
     /// Set when the fast-tap guard trips; the view shows a "slow down" prompt.
     var showComprehensionPrompt = false
 
+    /// Bumped when the same sentence is tapped 3× in quick succession — the view
+    /// observes this to toggle immersion (an escape hatch out of a hidden-chrome
+    /// reading session).
+    private(set) var immersionToggleRequests = 0
+
     @ObservationIgnored private let ledger: LedgerController
     @ObservationIgnored private var fastTap = FastTapGuard()
     @ObservationIgnored private var earningPausedUntil: Date?
+    @ObservationIgnored private var lastTapUnitID: String?
+    @ObservationIgnored private var sameUnitTapCount = 0
+    @ObservationIgnored private var lastTapTime = Date.distantPast
 
     init(book: Book, ledger: LedgerController = LedgerController()) {
         self.book = book
@@ -40,6 +48,8 @@ final class ReaderViewModel {
     func isRead(_ unit: ReadingUnit) -> Bool { progress.isRead(unit.id) }
 
     func tapUnit(_ unit: ReadingUnit) {
+        registerRepeatedTap(unit)
+
         // Already read: tapping again un-selects it and reverses the credit.
         if progress.isRead(unit.id) {
             progress.readUnitIDs.remove(unit.id)
@@ -78,6 +88,23 @@ final class ReaderViewModel {
             // Only advance if still on the same, still-complete chapter.
             guard chapterIndex == fromChapter, canGoNext, isChapterComplete else { return }
             withAnimation(OnboardingTheme.smooth) { goNextChapter() }
+        }
+    }
+
+    /// Counts consecutive taps on the same unit within a short window; on the
+    /// third, requests an immersion toggle.
+    private func registerRepeatedTap(_ unit: ReadingUnit) {
+        let now = Date()
+        if unit.id == lastTapUnitID, now.timeIntervalSince(lastTapTime) < 2.5 {
+            sameUnitTapCount += 1
+        } else {
+            sameUnitTapCount = 1
+            lastTapUnitID = unit.id
+        }
+        lastTapTime = now
+        if sameUnitTapCount >= 3 {
+            sameUnitTapCount = 0
+            immersionToggleRequests += 1
         }
     }
 

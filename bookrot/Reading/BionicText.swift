@@ -5,17 +5,17 @@ import SwiftUI
 /// common ~40% fixation ratio (Renato Casutt's technique), with short words
 /// (1–3 letters) always getting one bold letter.
 enum BionicText {
-    /// Builds an `AttributedString` with the fixation prefix of each word made
-    /// heavy. Pass the surrounding text style/design via `boldFont` so the bold
-    /// run gets a genuinely heavier weight (the default `.stronglyEmphasized`
-    /// bold is too subtle in serif body text); the rest inherits the base font.
-    static func attributed(_ text: String, boldFont: Font? = nil) -> AttributedString {
+    /// Builds an `AttributedString` where the fixation prefix of each word is made
+    /// heavy. `ratio` controls how much of each word is bolded (more letters =
+    /// stronger), and `boldFont` carries the surrounding text style/design with a
+    /// heavier weight. The rest of each word inherits the base font.
+    static func attributed(_ text: String, ratio: Double = 0.6, boldFont: Font? = nil) -> AttributedString {
         var result = AttributedString()
         var token = ""
 
         func flushToken() {
             guard !token.isEmpty else { return }
-            result.append(bionicWord(token, boldFont: boldFont))
+            result.append(bionicWord(token, ratio: ratio, boldFont: boldFont))
             token = ""
         }
 
@@ -31,18 +31,31 @@ enum BionicText {
         return result
     }
 
+    // MARK: Strength mapping (driven by the Settings "Bold strength" slider, 0...1)
+
+    /// Fraction of each word to bold, scaled by the user's strength preference.
+    static func ratio(forStrength s: Double) -> Double {
+        let c = min(max(s, 0), 1)
+        return 0.35 + 0.55 * c            // 0.35 … 0.90
+    }
+
+    /// Font weight for the bold prefix, scaled by the user's strength preference.
+    static func weight(forStrength s: Double) -> Font.Weight {
+        let c = min(max(s, 0), 1)
+        let weights: [Font.Weight] = [.semibold, .bold, .heavy, .black]
+        let idx = min(weights.count - 1, Int(c * Double(weights.count)))
+        return weights[idx]
+    }
+
     /// Number of leading letters to bold for a word core of `n` letters.
-    private static func boldCount(forLetters n: Int) -> Int {
-        switch n {
-        case 0: return 0
-        case 1...3: return 1
-        default: return max(1, Int((Double(n) * 0.4).rounded()))
-        }
+    private static func boldCount(forLetters n: Int, ratio: Double) -> Int {
+        guard n > 0 else { return 0 }
+        return max(1, min(n, Int((Double(n) * ratio).rounded())))
     }
 
     /// Bolds the leading letters of a single token, skipping any leading
     /// punctuation (e.g. opening quotes) so the fixation lands on real letters.
-    private static func bionicWord(_ token: String, boldFont: Font?) -> AttributedString {
+    private static func bionicWord(_ token: String, ratio: Double, boldFont: Font?) -> AttributedString {
         let chars = Array(token)
         guard let firstLetter = chars.firstIndex(where: { $0.isLetter }) else {
             return AttributedString(token)
@@ -52,7 +65,7 @@ enum BionicText {
         var i = firstLetter
         while i < chars.count, chars[i].isLetter { coreLen += 1; i += 1 }
 
-        let boldEnd = firstLetter + boldCount(forLetters: coreLen)
+        let boldEnd = firstLetter + boldCount(forLetters: coreLen, ratio: ratio)
 
         var prefix = AttributedString(String(chars[0..<firstLetter]))
         var bold = AttributedString(String(chars[firstLetter..<boldEnd]))
