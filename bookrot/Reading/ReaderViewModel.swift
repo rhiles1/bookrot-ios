@@ -91,8 +91,8 @@ final class ReaderViewModel {
         }
     }
 
-    /// Counts consecutive taps on the same unit within a short window; on the
-    /// third, requests an immersion toggle.
+    /// Counts consecutive taps on the same unit within a short window; a single
+    /// re-tap of the same sentence requests an immersion toggle.
     private func registerRepeatedTap(_ unit: ReadingUnit) {
         let now = Date()
         if unit.id == lastTapUnitID, now.timeIntervalSince(lastTapTime) < 2.5 {
@@ -102,7 +102,7 @@ final class ReaderViewModel {
             lastTapUnitID = unit.id
         }
         lastTapTime = now
-        if sameUnitTapCount >= 3 {
+        if sameUnitTapCount >= 2 {
             sameUnitTapCount = 0
             immersionToggleRequests += 1
         }

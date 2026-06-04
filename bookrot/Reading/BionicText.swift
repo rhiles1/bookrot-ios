@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Bionic-reading formatter: bolds the leading "fixation" portion of each word so
 /// the eye can hop through text and let the brain fill in the rest. Based on the
@@ -6,16 +7,16 @@ import SwiftUI
 /// (1–3 letters) always getting one bold letter.
 enum BionicText {
     /// Builds an `AttributedString` where the fixation prefix of each word is made
-    /// heavy. `ratio` controls how much of each word is bolded (more letters =
-    /// stronger), and `boldFont` carries the surrounding text style/design with a
-    /// heavier weight. The rest of each word inherits the base font.
-    static func attributed(_ text: String, ratio: Double = 0.6, boldFont: Font? = nil) -> AttributedString {
+    /// heavier. WHICH letters are bolded is fixed by the standard bionic rule and
+    /// never changes; `boldFont` only controls how dark/heavy that fixation looks.
+    /// The rest of each word inherits the surrounding font.
+    static func attributed(_ text: String, boldFont: Font? = nil) -> AttributedString {
         var result = AttributedString()
         var token = ""
 
         func flushToken() {
             guard !token.isEmpty else { return }
-            result.append(bionicWord(token, ratio: ratio, boldFont: boldFont))
+            result.append(bionicWord(token, boldFont: boldFont))
             token = ""
         }
 
@@ -31,31 +32,34 @@ enum BionicText {
         return result
     }
 
-    // MARK: Strength mapping (driven by the Settings "Bold strength" slider, 0...1)
-
-    /// Fraction of each word to bold, scaled by the user's strength preference.
-    static func ratio(forStrength s: Double) -> Double {
+    /// The "Bold strength" slider (0...1) maps to the DARKNESS of the fixation
+    /// only. It returns a serif font at the given text style whose weight scales
+    /// continuously from a light bold to black — it does not change which letters
+    /// are bolded. `nil` strength callers can pass the returned font as `boldFont`.
+    static func boldFont(forStrength s: Double, textStyle: UIFont.TextStyle = .body) -> Font {
         let c = min(max(s, 0), 1)
-        return 0.35 + 0.55 * c            // 0.35 … 0.90
+        let weightValue = 0.23 + 0.40 * c          // ~light-bold … ~black
+        let base = UIFont.preferredFont(forTextStyle: textStyle)
+        let serif = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
+        let weighted = serif.addingAttributes([
+            .traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight(weightValue)]
+        ])
+        return Font(UIFont(descriptor: weighted, size: base.pointSize))
     }
 
-    /// Font weight for the bold prefix, scaled by the user's strength preference.
-    static func weight(forStrength s: Double) -> Font.Weight {
-        let c = min(max(s, 0), 1)
-        let weights: [Font.Weight] = [.semibold, .bold, .heavy, .black]
-        let idx = min(weights.count - 1, Int(c * Double(weights.count)))
-        return weights[idx]
-    }
-
-    /// Number of leading letters to bold for a word core of `n` letters.
-    private static func boldCount(forLetters n: Int, ratio: Double) -> Int {
-        guard n > 0 else { return 0 }
-        return max(1, min(n, Int((Double(n) * ratio).rounded())))
+    /// Number of leading letters to bold for a word core of `n` letters — the
+    /// standard bionic fixation. Fixed; independent of bold strength.
+    private static func boldCount(forLetters n: Int) -> Int {
+        switch n {
+        case 0: return 0
+        case 1...3: return 1
+        default: return max(1, Int((Double(n) * 0.4).rounded()))
+        }
     }
 
     /// Bolds the leading letters of a single token, skipping any leading
     /// punctuation (e.g. opening quotes) so the fixation lands on real letters.
-    private static func bionicWord(_ token: String, ratio: Double, boldFont: Font?) -> AttributedString {
+    private static func bionicWord(_ token: String, boldFont: Font?) -> AttributedString {
         let chars = Array(token)
         guard let firstLetter = chars.firstIndex(where: { $0.isLetter }) else {
             return AttributedString(token)
@@ -65,7 +69,7 @@ enum BionicText {
         var i = firstLetter
         while i < chars.count, chars[i].isLetter { coreLen += 1; i += 1 }
 
-        let boldEnd = firstLetter + boldCount(forLetters: coreLen, ratio: ratio)
+        let boldEnd = firstLetter + boldCount(forLetters: coreLen)
 
         var prefix = AttributedString(String(chars[0..<firstLetter]))
         var bold = AttributedString(String(chars[firstLetter..<boldEnd]))

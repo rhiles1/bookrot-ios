@@ -76,17 +76,15 @@ struct SettingsView: View {
                                     .foregroundStyle(OnboardingTheme.accent)
                                     .monospacedDigit()
                             }
-                            Slider(value: $bionicStrength, in: 0...1)
+                            Slider(value: $bionicStrength, in: 0...1, step: 0.1)
                                 .tint(OnboardingTheme.accent)
-                                .sensoryFeedback(.selection, trigger: Int((bionicStrength * 20).rounded()))
+                                .sensoryFeedback(.selection, trigger: Int((bionicStrength * 10).rounded()))
                         }
                         .padding(.vertical, 2)
 
                         Text(BionicText.attributed(
                             "Bionic reading bolds the start of each word to guide your eyes.",
-                            ratio: BionicText.ratio(forStrength: bionicStrength),
-                            boldFont: .system(.subheadline, design: .serif,
-                                              weight: BionicText.weight(forStrength: bionicStrength))))
+                            boldFont: BionicText.boldFont(forStrength: bionicStrength, textStyle: .subheadline)))
                             .font(.system(.subheadline, design: .serif))
                             .foregroundStyle(.secondary)
                     }

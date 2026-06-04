@@ -14,21 +14,15 @@ struct ReaderView: View {
     /// the reader can't leak through and toggle chrome / mark a unit read.
     @State private var interactionReady = false
 
-    // Auto-immersion: derive scroll velocity from the content offset to decide
-    // when to fade chrome away (calm reading) or bring it back (fast scrolling).
-    @State private var lastOffset: CGFloat = 0
-    @State private var lastOffsetTime = Date()
+    // Auto-immersion: a fast vertical flick reveals chrome ("searching for the
+    // exit"); calm or slow reading lets it fade away again.
     @State private var calmTask: Task<Void, Never>?
-    /// Ignore offset changes briefly after a chrome toggle (layout shift would
-    /// otherwise read as a huge "scroll").
-    @State private var suppressScrollUntil = Date.distantPast
-    /// After the user explicitly reveals chrome, hold off auto-immersion so it
-    /// doesn't immediately re-hide on them.
+    /// After chrome is revealed, hold off auto-immersion so it doesn't snap shut.
     @State private var autoImmersePausedUntil = Date.distantPast
 
-    /// Points/second above which a scroll counts as a "fast flick" → exit
-    /// immersion. Tunable; reading scrolls sit well below this.
-    private let fastScrollThreshold: CGFloat = 1400
+    /// Drag velocity (points/sec) at/above which a vertical swipe is "fast".
+    /// Tunable; reading-pace scrolls sit well below this.
+    private let fastSwipeVelocity: CGFloat = 1200
 
     init(book: Book) {
         _vm = State(wrappedValue: ReaderViewModel(book: book))
@@ -63,30 +57,46 @@ struct ReaderView: View {
         .task {
             try? await Task.sleep(for: .milliseconds(350))
             interactionReady = true
-            scheduleCalmImmersion()
+            scheduleImmerse(after: 1.5)
         }
         .onDisappear { calmTask?.cancel() }
-        // Failsafe: tapping the same sentence repeatedly (e.g. trying to escape)
-        // toggles immersion so the chrome — and the back button — come back.
+        // Failsafe: re-tapping the same sentence (e.g. trying to escape) toggles
+        // immersion so the chrome — and the back button — come back.
         .onChange(of: vm.immersionToggleRequests) { _, _ in toggleChrome() }
-        .gesture(
-            DragGesture(minimumDistance: 30)
-                .onEnded { value in
-                    let dx = value.translation.width
-                    let dy = value.translation.height
-                    if abs(dx) > abs(dy) {
-                        // Mostly-horizontal: chapter navigation.
-                        if dx > 40 {
-                            withAnimation(OnboardingTheme.smooth) { vm.goNextChapter() }
-                        } else if dx < -40 {
-                            withAnimation(OnboardingTheme.smooth) { vm.goPrevChapter() }
-                        }
-                    } else if dy > 50, chromeHidden {
-                        // Swipe down while immersed → bring the chrome back.
-                        setChrome(false, userInitiated: true)
-                    }
+        // Runs alongside the ScrollView so we can read drag velocity without
+        // stealing the scroll.
+        .simultaneousGesture(immersionDrag)
+    }
+
+    private var immersionDrag: some Gesture {
+        DragGesture(minimumDistance: 10)
+            .onChanged { value in
+                guard interactionReady, chromeHidden else { return }
+                // Fast vertical flick mid-drag → bail out of immersion immediately.
+                if abs(value.velocity.height) > fastSwipeVelocity,
+                   abs(value.velocity.height) > abs(value.velocity.width) {
+                    revealChrome(pause: 4)
                 }
-        )
+            }
+            .onEnded { value in
+                guard interactionReady else { return }
+                let dx = value.translation.width
+                let dy = value.translation.height
+                if abs(dx) > abs(dy), abs(dx) > 50 {
+                    // Horizontal swipe → chapter navigation (right = next).
+                    withAnimation(OnboardingTheme.smooth) {
+                        dx > 0 ? vm.goNextChapter() : vm.goPrevChapter()
+                    }
+                    return
+                }
+                if abs(value.velocity.height) > fastSwipeVelocity {
+                    // Fast vertical flick → reveal chrome and hold it open.
+                    revealChrome(pause: 4)
+                } else {
+                    // Calm/slow scrolling settles back into immersion shortly.
+                    scheduleImmerse(after: 0.8)
+                }
+            }
     }
 
     private var readerMenu: some View {
@@ -122,61 +132,42 @@ struct ReaderView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { toggleChrome() }
-            .background(
-                GeometryReader { geo in
-                    Color.clear.preference(
-                        key: ScrollOffsetKey.self,
-                        value: geo.frame(in: .named("readerScroll")).minY)
-                }
-            )
         }
-        .coordinateSpace(name: "readerScroll")
-        .onPreferenceChange(ScrollOffsetKey.self) { handleScroll($0) }
         .id(vm.chapterIndex)
         .transition(.opacity)
     }
 
     // MARK: Immersion control
 
+    /// Manual toggle (tap on whitespace, or the same-sentence failsafe).
     private func toggleChrome() {
         guard interactionReady else { return }
-        setChrome(!chromeHidden, userInitiated: true)
+        if chromeHidden { revealChrome(pause: 6) } else { setChrome(true) }
     }
 
-    /// Single entry point for changing chrome visibility. Suppresses the scroll
-    /// reading caused by the resulting layout shift, and (when the user reveals
-    /// chrome) pauses auto-immersion so it doesn't snap shut again.
-    private func setChrome(_ hidden: Bool, userInitiated: Bool) {
+    private func setChrome(_ hidden: Bool) {
         guard chromeHidden != hidden else { return }
-        suppressScrollUntil = Date().addingTimeInterval(0.45)
-        if userInitiated && !hidden {
-            autoImmersePausedUntil = Date().addingTimeInterval(6)
-        }
         withAnimation(OnboardingTheme.smooth) { chromeHidden = hidden }
     }
 
-    private func handleScroll(_ offset: CGFloat) {
-        let now = Date()
-        defer { lastOffset = offset; lastOffsetTime = now }
-        guard interactionReady, now >= suppressScrollUntil else { return }
-        let dt = now.timeIntervalSince(lastOffsetTime)
-        guard dt > 0.001 else { return }
-        let velocity = abs(offset - lastOffset) / CGFloat(dt)   // points/second
-        if velocity > fastScrollThreshold, chromeHidden {
-            // Rapid flick → user wants out of immersion.
-            setChrome(false, userInitiated: false)
-        }
-        scheduleCalmImmersion()
+    /// Bring chrome back and hold off auto-immersion for `pause` seconds so it
+    /// doesn't immediately snap shut while the user looks for the exit.
+    private func revealChrome(pause: Double) {
+        autoImmersePausedUntil = Date().addingTimeInterval(pause)
+        setChrome(false)
+        scheduleImmerse(after: pause + 0.1)
     }
 
-    /// After a beat of calm (no fast scrolling), fade chrome away for immersion.
-    private func scheduleCalmImmersion() {
+    /// Fade chrome away for immersion once `seconds` of calm have passed (never
+    /// before any active auto-immersion pause expires).
+    private func scheduleImmerse(after seconds: Double) {
         calmTask?.cancel()
         calmTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.6))
-            guard !Task.isCancelled, interactionReady else { return }
-            guard Date() >= autoImmersePausedUntil else { return }
-            if !chromeHidden { setChrome(true, userInitiated: false) }
+            let target = max(Date().addingTimeInterval(seconds), autoImmersePausedUntil)
+            let delay = target.timeIntervalSinceNow
+            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+            guard !Task.isCancelled, interactionReady, !chromeHidden else { return }
+            setChrome(true)
         }
     }
 
@@ -264,18 +255,9 @@ private struct UnitView: View {
         if bionic {
             Text(BionicText.attributed(
                 unit.text,
-                ratio: BionicText.ratio(forStrength: bionicStrength),
-                boldFont: .system(.body, design: .serif,
-                                  weight: BionicText.weight(forStrength: bionicStrength))))
+                boldFont: BionicText.boldFont(forStrength: bionicStrength, textStyle: .body)))
         } else {
             Text(unit.text)
         }
-    }
-}
-
-private struct ScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
     }
 }
