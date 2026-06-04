@@ -59,6 +59,27 @@ func collapseWhitespace(_ s: String) -> String {
         .trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
+/// Strips Project Gutenberg plain-text inline markup so it doesn't render
+/// literally in the reader:
+///   • `_italic_`  → underscores are italic delimiters; drop them.
+///   • `* * *`     → asterisk runs mark an elision/omission; replace with an ellipsis.
+func stripInlineMarkup(_ s: String) -> String {
+    var out = s
+    // Gutenberg block-format markers wrapping letters/alignment, e.g.
+    // "/* NIND ... */", "/* RIGHT ... */". Keep the inner text, drop the markers.
+    out = out.replacingOccurrences(
+        of: "/\\*\\s*(?:NIND|RIGHT|LEFT|CENTER|CENTRE|INDENT|FIRST|HANG)?\\s*",
+        with: "", options: .regularExpression)
+    out = out.replacingOccurrences(of: "\\s*\\*/", with: "", options: .regularExpression)
+    // Runs of 2+ asterisks (optionally space-separated) → "…".
+    out = out.replacingOccurrences(of: "\\*(?:\\s*\\*)+", with: "…", options: .regularExpression)
+    // Any remaining lone "*" are footnote markers we don't render → drop them.
+    out = out.replacingOccurrences(of: "*", with: "")
+    // Italic underscores (Gutenberg never uses `_` as a literal in prose).
+    out = out.replacingOccurrences(of: "_", with: "")
+    return out
+}
+
 func slugify(_ s: String) -> String {
     let lower = s.lowercased()
     var out = ""
@@ -107,7 +128,7 @@ func makeUnits(body: String, target: Int, idPrefix: String) -> [ReadingUnit] {
     var index = 1
 
     func flush(_ buffer: inout String) {
-        let text = collapseWhitespace(buffer)
+        let text = collapseWhitespace(stripInlineMarkup(buffer))
         buffer = ""
         guard !text.isEmpty else { return }
         units.append(ReadingUnit(id: "\(idPrefix)/\(index)", text: text))
@@ -265,7 +286,7 @@ func ingestBible(_ entry: CatalogEntry) -> BibleResult {
         let parts = rawLine.components(separatedBy: "\t")
         guard parts.count >= 2 else { continue }
         let ref = parts[0].trimmingCharacters(in: .whitespaces)
-        let verseText = collapseWhitespace(parts[1])
+        let verseText = collapseWhitespace(stripInlineMarkup(parts[1]))
         guard !verseText.isEmpty else { continue }
         let range = NSRange(ref.startIndex..<ref.endIndex, in: ref)
         guard let m = refRE.firstMatch(in: ref, range: range),
