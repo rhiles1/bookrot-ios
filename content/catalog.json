@@ -1,0 +1,104 @@
+{
+  "books": [
+    {
+      "slug": "bsb-bible",
+      "title": "The Holy Bible",
+      "author": "Berean Standard Bible",
+      "type": "bible",
+      "url": "https://bereanbible.com/bsb.txt",
+      "cache": "bsb.txt",
+      "summary": "The Berean Standard Bible is a faithful, highly readable public-domain English translation of the complete Old and New Testaments. Spanning law, history, poetry, prophecy, the Gospels, and the letters of the early church, it gathers the sixty-six books at the heart of the Hebrew and Christian scriptures. This edition is read verse by verse, so every tap is a single verse — a natural, unhurried way to move through Genesis, the Psalms, the life of Jesus, or any book at your own pace."
+    },
+    {
+      "slug": "pride-and-prejudice",
+      "title": "Pride and Prejudice",
+      "author": "Jane Austen",
+      "type": "gutenberg",
+      "gutenbergId": 1342,
+      "chapterPattern": "(?i)^chapter\\s+([0-9]+|[ivxlcdm]+)\\b",
+      "minChapterWords": 60,
+      "summary": "In the genteel world of Regency England, the spirited and quick-witted Elizabeth Bennet must navigate a society obsessed with marriage, money, and reputation. When the proud, wealthy Mr. Darcy enters her circle, first impressions curdle into mutual disdain — yet beneath the sparring lies something neither of them expects. Following the five Bennet sisters as they search for suitable matches, Jane Austen skewers vanity and snobbery with wit and warmth, while pride and prejudice on both sides slowly give way to self-knowledge and one of literature's most satisfying love stories."
+    },
+    {
+      "slug": "sherlock-holmes-adventures",
+      "title": "The Adventures of Sherlock Holmes",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 1661,
+      "chapterPattern": "^[IVXLCDM]{1,6}\\.\\s+[A-Z].{2,}$",
+      "minChapterWords": 300,
+      "summary": "Twelve of the most famous cases ever set down by Dr. John Watson, chronicling the exploits of the world's first consulting detective. From the scandal that humbles a king to the chilling menace of \"The Speckled Band,\" Sherlock Holmes brings his extraordinary powers of observation and deduction to mysteries that leave Scotland Yard baffled. Arthur Conan Doyle pairs dazzling logic with the gaslit, fog-bound atmosphere of Victorian London, establishing the template for detective fiction that still shapes the genre today."
+    },
+    {
+      "slug": "moby-dick",
+      "title": "Moby-Dick",
+      "author": "Herman Melville",
+      "type": "gutenberg",
+      "gutenbergId": 2701,
+      "chapterPattern": "(?i)^chapter\\s+([0-9]+|[ivxlcdm]+)\\b",
+      "minChapterWords": 60,
+      "summary": "\"Call me Ishmael.\" So begins Herman Melville's towering American epic, in which a restless young sailor signs aboard the whaling ship Pequod and falls under the spell of its scarred, monomaniacal captain. Ahab has turned the voyage into a personal crusade against Moby Dick, the great white whale that took his leg — and he will risk every soul on board to destroy it. Part high-seas adventure, part encyclopedia of whaling, part profound meditation on obsession, fate, and the limits of human will, the novel builds inexorably toward one of the most famous confrontations in all of literature."
+    },
+    {
+      "slug": "twenty-thousand-leagues",
+      "title": "Twenty Thousand Leagues Under the Sea",
+      "author": "Jules Verne",
+      "type": "gutenberg",
+      "gutenbergId": 164,
+      "chapterPattern": "(?i)^chapter\\s+([0-9]+|[ivxlcdm]+)\\b",
+      "minChapterWords": 60,
+      "summary": "When reports of a mysterious sea monster terrorize the world's shipping lanes, Professor Pierre Aronnax joins the hunt — only to be captured, along with his loyal servant and a master harpooner, by the very \"monster\" they sought: the Nautilus, a technological marvel of a submarine commanded by the brilliant and embittered Captain Nemo. Jules Verne sweeps his captives on a breathtaking tour beneath the oceans, through coral forests, sunken wrecks, and the ruins of Atlantis. All the while, the enigma of Nemo's past and his bitter quarrel with the world above slowly deepens into tragedy."
+    },
+    {
+      "slug": "meditations",
+      "title": "Meditations",
+      "author": "Marcus Aurelius",
+      "type": "gutenberg",
+      "gutenbergId": 2680,
+      "chapterPattern": "^THE [A-Z]+ BOOK$",
+      "minChapterWords": 60,
+      "stopAt": "^(APPENDIX|NOTES|GLOSSARY|FOOTNOTES)\\b",
+      "summary": "Written by the Roman emperor Marcus Aurelius for no eyes but his own, these are the private journals of a ruler wrestling with how to live well amid power, war, and grief. Across twelve short books he returns again and again to the core ideas of Stoic philosophy: focus only on what you can control, accept the natural order of things, act with justice and reason, and remember how brief life truly is. Nearly two thousand years later, his unadorned reflections on duty, mortality, and inner calm remain one of the most practical and consoling guides to a steady mind ever written."
+    },
+    {
+      "slug": "jekyll-and-hyde",
+      "title": "The Strange Case of Dr Jekyll and Mr Hyde",
+      "author": "Robert Louis Stevenson",
+      "type": "gutenberg",
+      "gutenbergId": 43,
+      "chapterPattern": "^[A-Z][A-Z .,’'\\-]{4,60}$",
+      "minChapterWords": 60,
+      "summary": "The respectable Dr. Henry Jekyll harbors a dangerous secret: a potion that unleashes the darker half of his nature in the form of the brutal, depraved Mr. Edward Hyde. As Hyde's crimes escalate and the boundary between the two men begins to dissolve, the loyal lawyer Utterson is drawn into an investigation that uncovers a horror at the heart of his old friend. Robert Louis Stevenson's tense, atmospheric novella gave the world an enduring metaphor for the divided self — and the monster that can hide behind a perfectly civilized face."
+    },
+    {
+      "slug": "frankenstein",
+      "title": "Frankenstein",
+      "author": "Mary Shelley",
+      "type": "gutenberg",
+      "gutenbergId": 84,
+      "chapterPattern": "(?i)^(letter|chapter)\\s+([0-9]+|[ivxlcdm]+)\\b",
+      "minChapterWords": 60,
+      "summary": "Consumed by the dream of conquering death, the young scientist Victor Frankenstein assembles and brings to life a being from dead matter — then recoils in horror from his own creation and abandons it. Cast out and reviled everywhere for his monstrous appearance, the lonely, startlingly eloquent creature turns from longing for love to a cold thirst for revenge, pursuing his maker across Europe and into the Arctic ice. Often called the first true work of science fiction, Mary Shelley's novel is a haunting meditation on ambition, responsibility, isolation, and what it really means to be human."
+    },
+    {
+      "slug": "wizard-of-oz",
+      "title": "The Wonderful Wizard of Oz",
+      "author": "L. Frank Baum",
+      "type": "gutenberg",
+      "gutenbergId": 55,
+      "chapterPattern": "(?i)^chapter\\s+([0-9]+|[ivxlcdm]+)\\b",
+      "minChapterWords": 60,
+      "summary": "Swept out of gray, dusty Kansas by a cyclone, young Dorothy Gale and her little dog Toto land in the dazzling and dangerous land of Oz. To find her way home she must follow the yellow brick road to the Emerald City and its mysterious Wizard, gathering unlikely friends along the way: a Scarecrow who longs for a brain, a Tin Woodman who aches for a heart, and a Cowardly Lion in search of courage. L. Frank Baum's classic American fairy tale is a warm, endlessly inventive adventure about friendship, home, and discovering that what you seek may have been inside you all along."
+    },
+    {
+      "slug": "romeo-and-juliet",
+      "title": "Romeo and Juliet",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1513,
+      "chapterPattern": "(?i)^act\\s+([0-9]+|[ivxlcdm]+)\\b",
+      "minChapterWords": 60,
+      "summary": "In fair Verona, two noble families are locked in an ancient and bloody feud — until Romeo Montague and Juliet Capulet meet and fall instantly, irrevocably in love. Married in secret and divided by a hatred they never chose, the young lovers stake everything on a desperate plan to be together. Shakespeare's most famous tragedy races from giddy first romance to devastating loss in only a few days, immortalizing the balcony, the secret vows, and the star-crossed lovers whose deaths finally bring their parents' war to an end."
+    }
+  ]
+}

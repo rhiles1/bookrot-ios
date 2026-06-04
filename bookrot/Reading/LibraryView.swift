@@ -1,0 +1,88 @@
+import SwiftUI
+import BookrotKit
+
+struct LibraryView: View {
+    @State private var rows: [Row] = []
+    @State private var balanceText: String = LedgerState.minutesText(0)
+
+    /// A library entry plus its progress, used for display and sorting.
+    struct Row: Identifiable {
+        let book: Book
+        let readUnits: Int
+        let lastReadAt: Date?
+        var id: String { book.id }
+        var total: Int { book.totalUnits }
+        var fraction: Double { total > 0 ? min(1, Double(readUnits) / Double(total)) : 0 }
+        var percent: Int { Int((fraction * 100).rounded()) }
+        var started: Bool { readUnits > 0 }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(rows) { row in
+                NavigationLink(value: row.book.id) {
+                    rowView(row)
+                }
+            }
+            .navigationTitle("Library")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { BalancePill(text: balanceText) }
+            }
+            .navigationDestination(for: String.self) { bookID in
+                if let row = rows.first(where: { $0.id == bookID }) {
+                    // Already reading → straight into the reader (no summary detour).
+                    // Not yet started → show the preview/summary first.
+                    if row.started {
+                        ReaderView(book: row.book)
+                    } else {
+                        BookDetailView(book: row.book)
+                    }
+                }
+            }
+            .onAppear(perform: reload)
+        }
+    }
+
+    private func rowView(_ row: Row) -> some View {
+        HStack(spacing: 14) {
+            BookCover(book: row.book, width: 50, height: 72, corner: 8)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(row.book.title).font(.headline).lineLimit(2)
+                Text(row.book.author).font(.subheadline).foregroundStyle(.secondary)
+                if row.started {
+                    ProgressView(value: row.fraction)
+                        .tint(OnboardingTheme.accent)
+                        .padding(.top, 2)
+                    Text("\(row.percent)% · \(row.readUnits)/\(row.total) units")
+                        .font(.caption2).foregroundStyle(.secondary)
+                } else {
+                    Text("\(row.total) units").font(.caption).foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func reload() {
+        let library = LibraryLoader.loadBundledBooks()
+        let mapped = library.map { book -> Row in
+            let p = ReadingProgressStore.load(bookID: book.id)
+            return Row(book: book, readUnits: p.readUnitIDs.count, lastReadAt: p.lastReadAt)
+        }
+        // Most recently read first; unread books keep their catalog order after.
+        rows = mapped.enumerated().sorted { lhs, rhs in
+            switch (lhs.element.lastReadAt, rhs.element.lastReadAt) {
+            case let (l?, r?): return l > r
+            case (.some, .none): return true
+            case (.none, .some): return false
+            case (.none, .none): return lhs.offset < rhs.offset
+            }
+        }.map(\.element)
+
+        balanceText = LedgerController().state.balanceMinutesText
+    }
+}
+
+#Preview {
+    LibraryView()
+}

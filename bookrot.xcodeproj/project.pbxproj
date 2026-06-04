@@ -6,14 +6,122 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		CE7B4D682FD0D2950058A734 /* BookrotKit in Frameworks */ = {isa = PBXBuildFile; productRef = CE7B4D672FD0D2950058A734 /* BookrotKit */; };
+		CE7B4D702FD0D2EE0058A734 /* DeviceActivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE7B4D6F2FD0D2EE0058A734 /* DeviceActivity.framework */; };
+		CE7B4D782FD0D2EE0058A734 /* bookrotMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CE7B4D6D2FD0D2EE0058A734 /* bookrotMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CE7B4D842FD0D3480058A734 /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE7B4D832FD0D3480058A734 /* ManagedSettings.framework */; };
+		CE7B4D862FD0D3480058A734 /* ManagedSettingsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE7B4D852FD0D3480058A734 /* ManagedSettingsUI.framework */; };
+		CE7B4D8E2FD0D3480058A734 /* bookrotShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CE7B4D822FD0D3480058A734 /* bookrotShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CE7B4D982FD0D3880058A734 /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE7B4D832FD0D3480058A734 /* ManagedSettings.framework */; };
+		CE7B4DA02FD0D3880058A734 /* bookrotShieldAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CE7B4D972FD0D3880058A734 /* bookrotShieldAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CE7B4DA72FD0D84B0058A734 /* BookrotKit in Frameworks */ = {isa = PBXBuildFile; productRef = CE7B4DA62FD0D84B0058A734 /* BookrotKit */; };
+		CE7B4DA92FD0D84F0058A734 /* BookrotKit in Frameworks */ = {isa = PBXBuildFile; productRef = CE7B4DA82FD0D84F0058A734 /* BookrotKit */; };
+		CE7B4DAB2FD0D8530058A734 /* BookrotKit in Frameworks */ = {isa = PBXBuildFile; productRef = CE7B4DAA2FD0D8530058A734 /* BookrotKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CE7B4D762FD0D2EE0058A734 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE7B4D442FD0C8770058A734 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CE7B4D6C2FD0D2EE0058A734;
+			remoteInfo = bookrotMonitor;
+		};
+		CE7B4D8C2FD0D3480058A734 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE7B4D442FD0C8770058A734 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CE7B4D812FD0D3480058A734;
+			remoteInfo = bookrotShield;
+		};
+		CE7B4D9E2FD0D3880058A734 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE7B4D442FD0C8770058A734 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CE7B4D962FD0D3880058A734;
+			remoteInfo = bookrotShieldAction;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CE7B4D7D2FD0D2EE0058A734 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CE7B4DA02FD0D3880058A734 /* bookrotShieldAction.appex in Embed Foundation Extensions */,
+				CE7B4D8E2FD0D3480058A734 /* bookrotShield.appex in Embed Foundation Extensions */,
+				CE7B4D782FD0D2EE0058A734 /* bookrotMonitor.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		CE7B4D4C2FD0C8770058A734 /* bookrot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = bookrot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE7B4D6D2FD0D2EE0058A734 /* bookrotMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = bookrotMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE7B4D6F2FD0D2EE0058A734 /* DeviceActivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DeviceActivity.framework; path = System/Library/Frameworks/DeviceActivity.framework; sourceTree = SDKROOT; };
+		CE7B4D822FD0D3480058A734 /* bookrotShield.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = bookrotShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE7B4D832FD0D3480058A734 /* ManagedSettings.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ManagedSettings.framework; path = System/Library/Frameworks/ManagedSettings.framework; sourceTree = SDKROOT; };
+		CE7B4D852FD0D3480058A734 /* ManagedSettingsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ManagedSettingsUI.framework; path = System/Library/Frameworks/ManagedSettingsUI.framework; sourceTree = SDKROOT; };
+		CE7B4D972FD0D3880058A734 /* bookrotShieldAction.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = bookrotShieldAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		CE7B4D792FD0D2EE0058A734 /* Exceptions for "bookrotMonitor" folder in "bookrotMonitor" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = CE7B4D6C2FD0D2EE0058A734 /* bookrotMonitor */;
+		};
+		CE7B4D8F2FD0D3480058A734 /* Exceptions for "bookrotShield" folder in "bookrotShield" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = CE7B4D812FD0D3480058A734 /* bookrotShield */;
+		};
+		CE7B4DA12FD0D3880058A734 /* Exceptions for "bookrotShieldAction" folder in "bookrotShieldAction" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = CE7B4D962FD0D3880058A734 /* bookrotShieldAction */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		CE7B4D4E2FD0C8770058A734 /* bookrot */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = bookrot;
+			sourceTree = "<group>";
+		};
+		CE7B4D712FD0D2EE0058A734 /* bookrotMonitor */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				CE7B4D792FD0D2EE0058A734 /* Exceptions for "bookrotMonitor" folder in "bookrotMonitor" target */,
+			);
+			path = bookrotMonitor;
+			sourceTree = "<group>";
+		};
+		CE7B4D872FD0D3480058A734 /* bookrotShield */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				CE7B4D8F2FD0D3480058A734 /* Exceptions for "bookrotShield" folder in "bookrotShield" target */,
+			);
+			path = bookrotShield;
+			sourceTree = "<group>";
+		};
+		CE7B4D992FD0D3880058A734 /* bookrotShieldAction */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				CE7B4DA12FD0D3880058A734 /* Exceptions for "bookrotShieldAction" folder in "bookrotShieldAction" target */,
+			);
+			path = bookrotShieldAction;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -23,6 +131,35 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CE7B4D682FD0D2950058A734 /* BookrotKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D6A2FD0D2EE0058A734 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE7B4DA72FD0D84B0058A734 /* BookrotKit in Frameworks */,
+				CE7B4D702FD0D2EE0058A734 /* DeviceActivity.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D7F2FD0D3480058A734 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE7B4D842FD0D3480058A734 /* ManagedSettings.framework in Frameworks */,
+				CE7B4D862FD0D3480058A734 /* ManagedSettingsUI.framework in Frameworks */,
+				CE7B4DA92FD0D84F0058A734 /* BookrotKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D942FD0D3880058A734 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CE7B4DAB2FD0D8530058A734 /* BookrotKit in Frameworks */,
+				CE7B4D982FD0D3880058A734 /* ManagedSettings.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -33,6 +170,10 @@
 			isa = PBXGroup;
 			children = (
 				CE7B4D4E2FD0C8770058A734 /* bookrot */,
+				CE7B4D712FD0D2EE0058A734 /* bookrotMonitor */,
+				CE7B4D872FD0D3480058A734 /* bookrotShield */,
+				CE7B4D992FD0D3880058A734 /* bookrotShieldAction */,
+				CE7B4D6E2FD0D2EE0058A734 /* Frameworks */,
 				CE7B4D4D2FD0C8770058A734 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,8 +182,21 @@
 			isa = PBXGroup;
 			children = (
 				CE7B4D4C2FD0C8770058A734 /* bookrot.app */,
+				CE7B4D6D2FD0D2EE0058A734 /* bookrotMonitor.appex */,
+				CE7B4D822FD0D3480058A734 /* bookrotShield.appex */,
+				CE7B4D972FD0D3880058A734 /* bookrotShieldAction.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		CE7B4D6E2FD0D2EE0058A734 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				CE7B4D6F2FD0D2EE0058A734 /* DeviceActivity.framework */,
+				CE7B4D832FD0D3480058A734 /* ManagedSettings.framework */,
+				CE7B4D852FD0D3480058A734 /* ManagedSettingsUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -55,20 +209,94 @@
 				CE7B4D482FD0C8770058A734 /* Sources */,
 				CE7B4D492FD0C8770058A734 /* Frameworks */,
 				CE7B4D4A2FD0C8770058A734 /* Resources */,
+				CE7B4D7D2FD0D2EE0058A734 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				CE7B4D772FD0D2EE0058A734 /* PBXTargetDependency */,
+				CE7B4D8D2FD0D3480058A734 /* PBXTargetDependency */,
+				CE7B4D9F2FD0D3880058A734 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				CE7B4D4E2FD0C8770058A734 /* bookrot */,
 			);
 			name = bookrot;
 			packageProductDependencies = (
+				CE7B4D672FD0D2950058A734 /* BookrotKit */,
 			);
 			productName = bookrot;
 			productReference = CE7B4D4C2FD0C8770058A734 /* bookrot.app */;
 			productType = "com.apple.product-type.application";
+		};
+		CE7B4D6C2FD0D2EE0058A734 /* bookrotMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE7B4D7A2FD0D2EE0058A734 /* Build configuration list for PBXNativeTarget "bookrotMonitor" */;
+			buildPhases = (
+				CE7B4D692FD0D2EE0058A734 /* Sources */,
+				CE7B4D6A2FD0D2EE0058A734 /* Frameworks */,
+				CE7B4D6B2FD0D2EE0058A734 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CE7B4D712FD0D2EE0058A734 /* bookrotMonitor */,
+			);
+			name = bookrotMonitor;
+			packageProductDependencies = (
+				CE7B4DA62FD0D84B0058A734 /* BookrotKit */,
+			);
+			productName = bookrotMonitor;
+			productReference = CE7B4D6D2FD0D2EE0058A734 /* bookrotMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		CE7B4D812FD0D3480058A734 /* bookrotShield */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE7B4D902FD0D3480058A734 /* Build configuration list for PBXNativeTarget "bookrotShield" */;
+			buildPhases = (
+				CE7B4D7E2FD0D3480058A734 /* Sources */,
+				CE7B4D7F2FD0D3480058A734 /* Frameworks */,
+				CE7B4D802FD0D3480058A734 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CE7B4D872FD0D3480058A734 /* bookrotShield */,
+			);
+			name = bookrotShield;
+			packageProductDependencies = (
+				CE7B4DA82FD0D84F0058A734 /* BookrotKit */,
+			);
+			productName = bookrotShield;
+			productReference = CE7B4D822FD0D3480058A734 /* bookrotShield.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		CE7B4D962FD0D3880058A734 /* bookrotShieldAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE7B4DA22FD0D3880058A734 /* Build configuration list for PBXNativeTarget "bookrotShieldAction" */;
+			buildPhases = (
+				CE7B4D932FD0D3880058A734 /* Sources */,
+				CE7B4D942FD0D3880058A734 /* Frameworks */,
+				CE7B4D952FD0D3880058A734 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CE7B4D992FD0D3880058A734 /* bookrotShieldAction */,
+			);
+			name = bookrotShieldAction;
+			packageProductDependencies = (
+				CE7B4DAA2FD0D8530058A734 /* BookrotKit */,
+			);
+			productName = bookrotShieldAction;
+			productReference = CE7B4D972FD0D3880058A734 /* bookrotShieldAction.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,6 +311,15 @@
 					CE7B4D4B2FD0C8770058A734 = {
 						CreatedOnToolsVersion = 26.5;
 					};
+					CE7B4D6C2FD0D2EE0058A734 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					CE7B4D812FD0D3480058A734 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					CE7B4D962FD0D3880058A734 = {
+						CreatedOnToolsVersion = 26.5;
+					};
 				};
 			};
 			buildConfigurationList = CE7B4D472FD0C8770058A734 /* Build configuration list for PBXProject "bookrot" */;
@@ -94,18 +331,45 @@
 			);
 			mainGroup = CE7B4D432FD0C8770058A734;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CE7B4D662FD0D2950058A734 /* XCLocalSwiftPackageReference "BookrotKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CE7B4D4D2FD0C8770058A734 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				CE7B4D4B2FD0C8770058A734 /* bookrot */,
+				CE7B4D6C2FD0D2EE0058A734 /* bookrotMonitor */,
+				CE7B4D812FD0D3480058A734 /* bookrotShield */,
+				CE7B4D962FD0D3880058A734 /* bookrotShieldAction */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		CE7B4D4A2FD0C8770058A734 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D6B2FD0D2EE0058A734 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D802FD0D3480058A734 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D952FD0D3880058A734 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +386,46 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CE7B4D692FD0D2EE0058A734 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D7E2FD0D3480058A734 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE7B4D932FD0D3880058A734 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CE7B4D772FD0D2EE0058A734 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CE7B4D6C2FD0D2EE0058A734 /* bookrotMonitor */;
+			targetProxy = CE7B4D762FD0D2EE0058A734 /* PBXContainerItemProxy */;
+		};
+		CE7B4D8D2FD0D3480058A734 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CE7B4D812FD0D3480058A734 /* bookrotShield */;
+			targetProxy = CE7B4D8C2FD0D3480058A734 /* PBXContainerItemProxy */;
+		};
+		CE7B4D9F2FD0D3880058A734 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CE7B4D962FD0D3880058A734 /* bookrotShieldAction */;
+			targetProxy = CE7B4D9E2FD0D3880058A734 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		CE7B4D552FD0C8780058A734 /* Debug */ = {
@@ -177,7 +480,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -234,7 +537,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -249,8 +552,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = bookrot/bookrot.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -280,8 +585,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = bookrot/bookrot.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -299,6 +606,186 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CE7B4D7B2FD0D2EE0058A734 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = bookrotMonitor/bookrotMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = bookrotMonitor/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bookrotMonitor;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = talos.bookrot.bookrotMonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CE7B4D7C2FD0D2EE0058A734 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = bookrotMonitor/bookrotMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = bookrotMonitor/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bookrotMonitor;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = talos.bookrot.bookrotMonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CE7B4D912FD0D3480058A734 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = bookrotShield/bookrotShield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = bookrotShield/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bookrotShield;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = talos.bookrot.bookrotShield;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CE7B4D922FD0D3480058A734 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = bookrotShield/bookrotShield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = bookrotShield/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bookrotShield;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = talos.bookrot.bookrotShield;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CE7B4DA32FD0D3880058A734 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = bookrotShieldAction/bookrotShieldAction.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = bookrotShieldAction/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bookrotShieldAction;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = talos.bookrot.bookrotShieldAction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CE7B4DA42FD0D3880058A734 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = bookrotShieldAction/bookrotShieldAction.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3Y2H9FNTMC;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = bookrotShieldAction/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bookrotShieldAction;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = talos.bookrot.bookrotShieldAction;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -327,7 +814,63 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		CE7B4D7A2FD0D2EE0058A734 /* Build configuration list for PBXNativeTarget "bookrotMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE7B4D7B2FD0D2EE0058A734 /* Debug */,
+				CE7B4D7C2FD0D2EE0058A734 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CE7B4D902FD0D3480058A734 /* Build configuration list for PBXNativeTarget "bookrotShield" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE7B4D912FD0D3480058A734 /* Debug */,
+				CE7B4D922FD0D3480058A734 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CE7B4DA22FD0D3880058A734 /* Build configuration list for PBXNativeTarget "bookrotShieldAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE7B4DA32FD0D3880058A734 /* Debug */,
+				CE7B4DA42FD0D3880058A734 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		CE7B4D662FD0D2950058A734 /* XCLocalSwiftPackageReference "BookrotKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = BookrotKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CE7B4D672FD0D2950058A734 /* BookrotKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BookrotKit;
+		};
+		CE7B4DA62FD0D84B0058A734 /* BookrotKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CE7B4D662FD0D2950058A734 /* XCLocalSwiftPackageReference "BookrotKit" */;
+			productName = BookrotKit;
+		};
+		CE7B4DA82FD0D84F0058A734 /* BookrotKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CE7B4D662FD0D2950058A734 /* XCLocalSwiftPackageReference "BookrotKit" */;
+			productName = BookrotKit;
+		};
+		CE7B4DAA2FD0D8530058A734 /* BookrotKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CE7B4D662FD0D2950058A734 /* XCLocalSwiftPackageReference "BookrotKit" */;
+			productName = BookrotKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = CE7B4D442FD0C8770058A734 /* Project object */;
 }

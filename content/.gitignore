@@ -1,0 +1,3 @@
+# Raw downloaded source texts (Project Gutenberg / BSB). Re-fetched on demand by
+# bookrot-ingest; not committed. The catalog (catalog.json) is the source of truth.
+.cache/

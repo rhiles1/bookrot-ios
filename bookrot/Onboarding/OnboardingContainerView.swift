@@ -1,0 +1,152 @@
+import SwiftUI
+import BookrotKit
+
+struct OnboardingContainerView: View {
+    @State private var vm: OnboardingViewModel
+    @State private var working = false
+
+    init(onComplete: @escaping () -> Void) {
+        _vm = State(wrappedValue: OnboardingViewModel(onComplete: onComplete))
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            header
+            currentStep
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .id(vm.index)
+                .transition(.asymmetric(
+                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                    removal: .move(edge: .leading).combined(with: .opacity)
+                ))
+            PrimaryButton(title: vm.continueTitle, enabled: vm.canContinue && !working) {
+                handleContinue()
+            }
+        }
+        .padding(OnboardingTheme.screenPadding)
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Button {
+                vm.back()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.headline)
+                    .foregroundStyle(vm.isFirst ? .clear : .secondary)
+            }
+            .disabled(vm.isFirst)
+
+            OnboardingProgressBar(progress: vm.progress)
+        }
+    }
+
+    @ViewBuilder
+    private var currentStep: some View {
+        switch vm.step {
+        case .welcome:
+            WelcomeScreen()
+        case .whatIsBookrot:
+            WhatIsBookrotScreen()
+        case .name:
+            NameScreen(name: $vm.answers.name)
+        case .goals:
+            MultiSelectScreen(title: "What are you hoping for?",
+                              subtitle: "Pick all that apply.",
+                              options: OnboardingContent.goals,
+                              isSelected: { vm.answers.goals.contains($0) },
+                              toggle: { vm.toggle($0, in: \.goals) })
+        case .hours:
+            SliderScreen(title: "How long are you on your phone each day?",
+                         subtitle: "A rough estimate is fine.",
+                         value: $vm.answers.hoursOnPhonePerDay,
+                         range: 1...12, step: 0.5,
+                         unit: "hours")
+        case .reading:
+            SliderScreen(title: "How much do you read now?",
+                         subtitle: "On an average day.",
+                         value: $vm.answers.currentReadingMinutesPerDay,
+                         range: 0...180, step: 5,
+                         unit: "min/day")
+        case .howItWorks:
+            HowItWorksScreen()
+        case .apps:
+            MultiSelectScreen(title: "What's pulling you in?",
+                              subtitle: "Pick all that apply.",
+                              options: OnboardingContent.apps,
+                              isSelected: { vm.answers.distractingApps.contains($0) },
+                              toggle: { vm.toggle($0, in: \.distractingApps) })
+        case .reason:
+            MultiSelectScreen(title: "Why is it hard to put down?",
+                              subtitle: "Pick all that apply.",
+                              options: OnboardingContent.reasons,
+                              isSelected: { vm.answers.reasonsHardToQuit.contains($0) },
+                              toggle: { vm.toggle($0, in: \.reasonsHardToQuit) })
+        case .feeling:
+            MultiSelectScreen(title: "How does it leave you feeling?",
+                              subtitle: "Pick all that apply.",
+                              options: OnboardingContent.feelings,
+                              isSelected: { vm.answers.feelings.contains($0) },
+                              toggle: { vm.toggle($0, in: \.feelings) })
+        case .projection:
+            ProjectionScreen(hoursPerDay: vm.answers.hoursOnPhonePerDay)
+        case .tried:
+            MultiSelectScreen(title: "What have you already tried?",
+                              subtitle: "Pick all that apply.",
+                              options: OnboardingContent.tried,
+                              isSelected: { vm.answers.tried.contains($0) },
+                              toggle: { vm.toggle($0, in: \.tried) })
+        case .socialProof:
+            SocialProofScreen()
+        case .bookGoodNews:
+            BookGoodNewsScreen(hoursPerDay: vm.answers.hoursOnPhonePerDay)
+        case .science:
+            ScienceScreen()
+        case .screenTimePermission:
+            OnboardingHero(
+                systemImage: "hourglass",
+                title: "Allow Screen Time access",
+                message: "bookrot uses Screen Time to lock your chosen apps until you've earned minutes by reading.",
+                footnote: AppConfig.screenTimeAvailable ? nil
+                    : "Setup finishes once the build has the Family Controls entitlement. For now, tap Continue."
+            )
+        case .appPicker:
+            OnboardingHero(
+                systemImage: "apps.iphone",
+                title: "Choose apps to lock",
+                message: "Next you'll pick which apps stay locked until you read.",
+                footnote: AppConfig.screenTimeAvailable ? nil
+                    : "The app picker needs the Family Controls entitlement. We'll enable this step on device soon."
+            )
+        case .notificationsPermission:
+            OnboardingHero(
+                systemImage: "bell.badge",
+                title: "Stay on track",
+                message: "Get gentle reminders to read and unlock your apps."
+            )
+        case .paywall:
+            PaywallScreen(selectedTier: $vm.selectedTier)
+        }
+    }
+
+    private func handleContinue() {
+        switch vm.step {
+        case .notificationsPermission:
+            working = true
+            Task {
+                await PermissionsManager.requestNotifications()
+                working = false
+                vm.advance()
+            }
+        case .screenTimePermission:
+            working = true
+            Task {
+                await PermissionsManager.requestScreenTimeIfAvailable()
+                working = false
+                vm.advance()
+            }
+        default:
+            vm.advance()
+        }
+    }
+}
