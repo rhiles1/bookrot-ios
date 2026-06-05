@@ -25,6 +25,26 @@ public enum ScreenTimeController {
         DeviceActivityName(Identifiers.grantActivityName)
     }
 
+    /// The full chosen selection (apps + categories + web domains). The picker
+    /// frequently returns *category* selections (e.g. the user taps a whole
+    /// group) rather than individual app tokens, so we must act on every token
+    /// type — shielding only `applications` silently leaves category picks open.
+    private static var selection: FamilyActivitySelection {
+        FamilySelectionStore.load() ?? FamilyActivitySelection()
+    }
+
+    /// Applies the shield to every selected token type. Setting a slot to `nil`
+    /// clears just that slot, so we explicitly nil empty ones.
+    private static func applyShield() {
+        let sel = selection
+        let store = managedStore
+        let cats = sel.categoryTokens
+        store.shield.applications = sel.applicationTokens.isEmpty ? nil : sel.applicationTokens
+        store.shield.applicationCategories = cats.isEmpty ? nil : .specific(cats)
+        store.shield.webDomains = sel.webDomainTokens.isEmpty ? nil : sel.webDomainTokens
+        store.shield.webDomainCategories = cats.isEmpty ? nil : .specific(cats)
+    }
+
     // MARK: Authorization
 
     public static var isAuthorized: Bool {
@@ -43,17 +63,22 @@ public enum ScreenTimeController {
 
     // MARK: Shield on/off
 
-    /// Shields the chosen apps now, records it, and stops any live grant session.
+    /// Shields the chosen apps/categories now, records it, and stops any live
+    /// grant session.
     public static func shieldNow() {
-        let tokens = FamilySelectionStore.applicationTokens
-        managedStore.shield.applications = tokens.isEmpty ? nil : tokens
+        applyShield()
         DeviceActivityCenter().stopMonitoring([grantActivity])
         LedgerController().setShielded(true)
     }
 
-    /// Clears the shield (does not touch the ledger's session state).
+    /// Clears the shield across every token type (does not touch the ledger's
+    /// session state).
     public static func clearShield() {
-        managedStore.shield.applications = nil
+        let store = managedStore
+        store.shield.applications = nil
+        store.shield.applicationCategories = nil
+        store.shield.webDomains = nil
+        store.shield.webDomainCategories = nil
     }
 
     // MARK: Burn-down session
@@ -70,13 +95,18 @@ public enum ScreenTimeController {
             return
         }
 
-        let tokens = FamilySelectionStore.applicationTokens
-        guard !tokens.isEmpty else { return }
+        let sel = selection
+        let apps = sel.applicationTokens
+        let cats = sel.categoryTokens
+        let webs = sel.webDomainTokens
+        guard !apps.isEmpty || !cats.isEmpty || !webs.isEmpty else { return }
 
         var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
         for k in plan.thresholdsMinutes {
             events[DeviceActivityEvent.Name(Identifiers.tickEventName(k))] = DeviceActivityEvent(
-                applications: tokens,
+                applications: apps,
+                categories: cats,
+                webDomains: webs,
                 threshold: DateComponents(minute: k),
                 includesPastActivity: false
             )
@@ -107,8 +137,7 @@ public enum ScreenTimeController {
         guard let k = Identifiers.minute(fromTickEventName: eventRawValue) else { return }
         let result = LedgerController().applyTick(minute: k)
         if result.shouldShield {
-            let tokens = FamilySelectionStore.applicationTokens
-            managedStore.shield.applications = tokens.isEmpty ? nil : tokens
+            applyShield()
             DeviceActivityCenter().stopMonitoring([grantActivity])
         }
     }
