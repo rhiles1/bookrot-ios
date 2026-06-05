@@ -27,22 +27,19 @@ struct CountUpText: View {
 // MARK: - Welcome
 
 struct WelcomeScreen: View {
-    @State private var float = false
-
     var body: some View {
         VStack(spacing: 24) {
-            Spacer()
-            ZStack {
-                Circle().fill(OnboardingTheme.accent.opacity(0.12)).frame(width: 150, height: 150)
-                Image(systemName: "book.fill")
-                    .font(.system(size: 70, weight: .semibold))
-                    .foregroundStyle(OnboardingTheme.brandGradient)
-                    .offset(y: float ? -6 : 6)
-            }
-            .appear()
-            .onAppear {
-                withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) { float = true }
-            }
+            Spacer(minLength: 8)
+            LoopingVideoPlayer(resourceName: "onboarding-welcome")
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: OnboardingTheme.cornerRadius))
+                .overlay(
+                    RoundedRectangle(cornerRadius: OnboardingTheme.cornerRadius)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
+                .appear()
             Text("bookrot")
                 .font(.system(size: 44, design: .serif).weight(.bold))
                 .appear(delay: 0.1)
