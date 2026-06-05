@@ -24,26 +24,37 @@ struct CountUpText: View {
     }
 }
 
+// MARK: - Portrait trailer
+
+/// A large portrait phone-recording trailer sized like a device mockup: the
+/// height drives the layout, the width follows the aspect, and the rounded
+/// outline hugs the video (clip/border/shadow applied before the expanding
+/// frame that centers it).
+struct PortraitTrailer: View {
+    let resourceName: String
+    /// width / height of the cropped clip.
+    var aspect: CGFloat
+
+    var body: some View {
+        LoopingVideoPlayer(resourceName: resourceName)
+            .aspectRatio(aspect, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+            )
+            .shadow(color: .black.opacity(0.22), radius: 22, y: 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 // MARK: - Welcome
 
 struct WelcomeScreen: View {
     var body: some View {
         VStack(spacing: 20) {
             Spacer(minLength: 4)
-            // Portrait phone-recording trailer (500x1080). Sized large to fill
-            // most of the screen, like a device mockup; the height drives the
-            // layout and the width follows the aspect.
-            LoopingVideoPlayer(resourceName: "onboarding-welcome")
-                .aspectRatio(500.0 / 1080.0, contentMode: .fit)
-                // Clip/border/shadow must hug the fitted (portrait) video, so they
-                // come before the expanding frame that centers it.
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
-                )
-                .shadow(color: .black.opacity(0.22), radius: 22, y: 12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            PortraitTrailer(resourceName: "onboarding-welcome", aspect: 500.0 / 1080.0)
                 .appear()
             VStack(spacing: 10) {
                 Text("bookrot")
@@ -190,24 +201,25 @@ private struct InfoRow: View {
 
 struct WhatIsBookrotScreen: View {
     var body: some View {
-        OnboardingScaffold(title: "What is bookrot?",
-                           subtitle: "Reading, but make it rewarding.") {
-            VStack(spacing: 20) {
-                InfoRow(icon: "lock.fill",
-                        title: "Your apps stay locked",
-                        text: "Choose the apps that pull you in. bookrot keeps them shut.")
-                    .appear(delay: 0.05)
-                InfoRow(icon: "book.fill",
-                        title: "Read to earn time",
-                        text: "Open a classic book and read. Every passage banks screen-time minutes.")
-                    .appear(delay: 0.12)
-                InfoRow(icon: "lock.open.fill",
-                        title: "Unlock and scroll",
-                        text: "Spend the minutes you earned. Run out, and it's back to the page.")
-                    .appear(delay: 0.19)
+        VStack(spacing: 20) {
+            Spacer(minLength: 4)
+            PortraitTrailer(resourceName: "onboarding-whatis", aspect: 496.0 / 1080.0)
+                .appear()
+            VStack(spacing: 10) {
+                Text("What is bookrot?")
+                    .font(.system(size: 32, weight: .bold))
+                    .appear(delay: 0.1)
+                Text("Tap passages as you read to bank screen-time minutes — then spend them on the apps you locked.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .appear(delay: 0.18)
             }
-            .padding(.top, 8)
+            Spacer(minLength: 4)
         }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal)
     }
 }
 
