@@ -105,6 +105,9 @@ final class SettingsViewModel {
     func requestAuthorization() async {
         _ = await ScreenTimeController.requestAuthorization()
         authorized = ScreenTimeController.isAuthorized
+        // The block screen nudges the user via a local notification, so make sure
+        // bookrot has notification permission once Screen Time is set up.
+        await PermissionsManager.requestNotifications()
     }
 
     /// Persists the chosen apps to the App Group and reconciles the shield so the
