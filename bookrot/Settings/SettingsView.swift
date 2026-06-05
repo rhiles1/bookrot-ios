@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import StoreKit
 import BookrotKit
 import FamilyControls
@@ -6,10 +7,17 @@ import FamilyControls
 struct SettingsView: View {
     @State private var vm = SettingsViewModel()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @Environment(SubscriptionStore.self) private var store
     @State private var showManageSubscriptions = false
     @AppStorage("settings.bionicReading") private var bionicReading = false
     @AppStorage("settings.appearance") private var appearance: AppAppearance = .system
+
+    /// Hidden developer tools, revealed by the 5-tap easter egg below. Default
+    /// off so a shipping build shows none of the admin/test controls.
+    @AppStorage("settings.devToolsUnlocked") private var devToolsUnlocked = false
+    /// Counts taps on the "Reset balance at midnight" label toward the egg.
+    @State private var secretTaps = 0
 
     /// Resets onboarding and routes back to it (provided by RootView).
     let replayOnboarding: () -> Void
@@ -114,8 +122,19 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Toggle("Reset balance at midnight", isOn: $vm.resetAtMidnight)
-                        .onChange(of: vm.resetAtMidnight) { vm.persistResetAtMidnight() }
+                    HStack {
+                        // The label is the easter egg: tap it 5× to reveal the
+                        // hidden Developer section. It has its own tap gesture so
+                        // tapping the text does not flip the switch (only the
+                        // switch itself toggles).
+                        Text("Reset balance at midnight")
+                            .contentShape(Rectangle())
+                            .onTapGesture { registerSecretTap() }
+                        Spacer()
+                        Toggle("", isOn: $vm.resetAtMidnight)
+                            .labelsHidden()
+                            .onChange(of: vm.resetAtMidnight) { vm.persistResetAtMidnight() }
+                    }
                 } header: {
                     Text("Earning")
                 } footer: {
@@ -141,25 +160,39 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    HStack {
-                        Text("Balance")
-                        Spacer()
-                        Text(vm.balanceText)
-                            .foregroundStyle(OnboardingTheme.accent)
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                    }
-                    Button("Add 5 minutes") { vm.addMinutes(5) }
-                    Button("Add 1 minute") { vm.addMinutes(1) }
-                    Button("Set balance to 0", role: .destructive) { vm.zeroBalance() }
-                    Button("Start grant session (unshield + arm)") { vm.startGrantSession() }
-                    Button("Shield now") { vm.shieldNow() }
-                    NavigationLink("App Group probe") { ContentView() }
-                    Button("Replay onboarding", role: .destructive, action: replayOnboarding)
+                    Button("Contact support") { contactSupport() }
                 } header: {
-                    Text("Developer")
+                    Text("Support")
                 } footer: {
-                    Text("Manual controls for testing the earn / burn-down loop. Shielding only takes effect on a physical device.")
+                    Text("Questions or trouble? Email us at \(AppConfig.supportEmail).")
+                }
+
+                if devToolsUnlocked {
+                    Section {
+                        HStack {
+                            Text("Balance")
+                            Spacer()
+                            Text(vm.balanceText)
+                                .foregroundStyle(OnboardingTheme.accent)
+                                .monospacedDigit()
+                                .contentTransition(.numericText())
+                        }
+                        Button("Add 5 minutes") { vm.addMinutes(5) }
+                        Button("Add 1 minute") { vm.addMinutes(1) }
+                        Button("Set balance to 0", role: .destructive) { vm.zeroBalance() }
+                        Button("Start grant session (unshield + arm)") { vm.startGrantSession() }
+                        Button("Shield now") { vm.shieldNow() }
+                        NavigationLink("App Group probe") { ContentView() }
+                        Button("Replay onboarding", role: .destructive, action: replayOnboarding)
+                        Button("Hide developer tools", role: .destructive) {
+                            devToolsUnlocked = false
+                            secretTaps = 0
+                        }
+                    } header: {
+                        Text("Developer")
+                    } footer: {
+                        Text("Manual controls for testing the earn / burn-down loop. Shielding only takes effect on a physical device.")
+                    }
                 }
             }
             .navigationTitle("Settings")
@@ -170,6 +203,43 @@ struct SettingsView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { vm.refresh() }
             }
+            .sensoryFeedback(.success, trigger: devToolsUnlocked) { old, new in !old && new }
+        }
+    }
+
+    /// Counts taps toward the 5-tap easter egg. Resets if dev tools are already
+    /// unlocked (so it never re-counts).
+    private func registerSecretTap() {
+        guard !devToolsUnlocked else { return }
+        secretTaps += 1
+        if secretTaps >= 5 {
+            devToolsUnlocked = true
+            secretTaps = 0
+        }
+    }
+
+    /// Opens a prefilled support email with app + device diagnostics in the body.
+    private func contactSupport() {
+        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        let device = UIDevice.current
+        let body = """
+
+
+        —
+        bookrot \(appVersion) (\(build))
+        \(device.systemName) \(device.systemVersion)
+        """
+        let subject = "bookrot support"
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = AppConfig.supportEmail
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: subject),
+            URLQueryItem(name: "body", value: body),
+        ]
+        if let url = components.url {
+            openURL(url)
         }
     }
 }

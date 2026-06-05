@@ -9,6 +9,14 @@ enum LibraryLoader {
     private static var cache: [Book]?
 
     static func loadBundledBooks() -> [Book] {
+        let books = decodedBooks()
+        // The long-title test fixture only ships when the hidden developer tools
+        // are unlocked (5-tap easter egg in Settings), so it never appears for
+        // real users. Re-evaluated each call so toggling dev tools updates it.
+        return devToolsUnlocked ? books + [dummyLongTitleBook()] : books
+    }
+
+    private static func decodedBooks() -> [Book] {
         if let cache { return cache }
         guard let url = Bundle.main.url(forResource: "sample-library", withExtension: "json") else {
             assertionFailure("sample-library.json missing from app bundle")
@@ -17,13 +25,16 @@ enum LibraryLoader {
         do {
             let data = try Data(contentsOf: url)
             let books = try JSONDecoder().decode([Book].self, from: data)
-            let all = books + [dummyLongTitleBook()]
-            cache = all
-            return all
+            cache = books
+            return books
         } catch {
             assertionFailure("Failed to decode bundled library: \(error)")
             return []
         }
+    }
+
+    private static var devToolsUnlocked: Bool {
+        UserDefaults.standard.bool(forKey: "settings.devToolsUnlocked")
     }
 
     /// A test fixture with a deliberately long title, used to verify that the
