@@ -203,17 +203,16 @@ struct SettingsView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { vm.refresh() }
             }
-            .sensoryFeedback(.success, trigger: devToolsUnlocked) { old, new in !old && new }
+            .sensoryFeedback(.success, trigger: devToolsUnlocked)
         }
     }
 
-    /// Counts taps toward the 5-tap easter egg. Resets if dev tools are already
-    /// unlocked (so it never re-counts).
+    /// Counts taps toward the 5-tap easter egg, which toggles developer mode on
+    /// or off (showing/hiding the Developer section and the long-title test book).
     private func registerSecretTap() {
-        guard !devToolsUnlocked else { return }
         secretTaps += 1
         if secretTaps >= 5 {
-            devToolsUnlocked = true
+            devToolsUnlocked.toggle()
             secretTaps = 0
         }
     }
