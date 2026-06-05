@@ -31,9 +31,10 @@ struct HomeView: View {
     // MARK: Top bar
 
     private var topBar: some View {
-        HStack {
+        HStack(spacing: 10) {
             circleIcon("bookmark.fill", action: openRead)
             Spacer()
+            BalancePill(text: vm.balanceText)
             circleIcon("gearshape.fill", action: openSettings)
         }
         .padding(.top, 8)

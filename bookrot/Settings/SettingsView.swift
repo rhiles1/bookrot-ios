@@ -4,7 +4,7 @@ import FamilyControls
 
 struct SettingsView: View {
     @State private var vm = SettingsViewModel()
-    @AppStorage("settings.showDebugTab") private var showDebugTab = false
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("settings.bionicReading") private var bionicReading = false
     @AppStorage("settings.appearance") private var appearance: AppAppearance = .system
 
@@ -109,8 +109,6 @@ struct SettingsView: View {
                 } footer: {
                     Text("Pick the apps to lock until you've read enough to earn time. Your choice is private — bookrot only receives opaque tokens, never your app list.")
                 }
-                .familyActivityPicker(isPresented: $vm.presentPicker, selection: $vm.selection)
-                .onChange(of: vm.selection) { vm.persistSelection() }
 
                 Section {
                     Toggle("Reset balance at midnight", isOn: $vm.resetAtMidnight)
@@ -122,15 +120,34 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Toggle("Show debug tab", isOn: $showDebugTab)
+                    HStack {
+                        Text("Balance")
+                        Spacer()
+                        Text(vm.balanceText)
+                            .foregroundStyle(OnboardingTheme.accent)
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                    }
+                    Button("Add 5 minutes") { vm.addMinutes(5) }
+                    Button("Add 1 minute") { vm.addMinutes(1) }
+                    Button("Set balance to 0", role: .destructive) { vm.zeroBalance() }
+                    Button("Start grant session (unshield + arm)") { vm.startGrantSession() }
+                    Button("Shield now") { vm.shieldNow() }
+                    NavigationLink("App Group probe") { ContentView() }
                     Button("Replay onboarding", role: .destructive, action: replayOnboarding)
                 } header: {
                     Text("Developer")
                 } footer: {
-                    Text("The debug tab exposes the App Group probe and other diagnostics.")
+                    Text("Manual controls for testing the earn / burn-down loop. Shielding only takes effect on a physical device.")
                 }
             }
             .navigationTitle("Settings")
+            .familyActivityPicker(isPresented: $vm.presentPicker, selection: $vm.selection)
+            .onChange(of: vm.selection) { vm.persistSelection() }
+            .onAppear { vm.refresh() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { vm.refresh() }
+            }
         }
     }
 }

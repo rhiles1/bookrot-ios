@@ -39,11 +39,6 @@ struct ContentView: View {
             }
 
             Section("M2 manual controls") {
-                #if DEBUG
-                Button("Credit 3 min") {
-                    LedgerController().creditDebugMinutes(3); ScreenTimeController.reconcile(); refresh()
-                }
-                #endif
                 Button("Start grant session (unshield + arm)") {
                     ScreenTimeController.startGrantSession(); refresh()
                 }
@@ -51,7 +46,7 @@ struct ContentView: View {
                     ScreenTimeController.shieldNow(); refresh()
                 }
                 Button("Reset balance to 0", role: .destructive) {
-                    LedgerController().debit(units: 1_000_000); ScreenTimeController.shieldNow(); refresh()
+                    LedgerController().setBalanceSeconds(0); ScreenTimeController.shieldNow(); refresh()
                 }
             }
 

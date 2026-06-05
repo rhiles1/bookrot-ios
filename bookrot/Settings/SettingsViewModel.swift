@@ -16,6 +16,8 @@ final class SettingsViewModel {
     var selection: FamilyActivitySelection
     var presentPicker = false
     private(set) var authorized: Bool
+    /// Spendable balance, surfaced read-only in the Developer section.
+    private(set) var balanceText: String
 
     @ObservationIgnored private let ledger = LedgerController()
 
@@ -30,6 +32,16 @@ final class SettingsViewModel {
         resetAtMidnight = ledger.state.resetAtMidnight
         selection = FamilySelectionStore.load() ?? FamilyActivitySelection()
         authorized = ScreenTimeController.isAuthorized
+        balanceText = ledger.state.balanceMinutesText
+    }
+
+    /// Re-reads live state that can change outside this view (Screen Time
+    /// authorization granted in a system sheet, balance burned down by the
+    /// monitor extension). Call on appear and when the app returns to the
+    /// foreground so the UI never shows a stale "Not allowed".
+    func refresh() {
+        authorized = ScreenTimeController.isAuthorized
+        balanceText = ledger.state.balanceMinutesText
     }
 
     private static func nearestIndex(for seconds: Int) -> Int {
@@ -100,5 +112,32 @@ final class SettingsViewModel {
     func persistSelection() {
         FamilySelectionStore.save(selection)
         ScreenTimeController.reconcile()
+    }
+
+    // MARK: Developer admin
+
+    /// Adds (or, with a negative value, removes) whole minutes, then reconciles
+    /// the shield so newly-earned time unlocks the apps right away.
+    func addMinutes(_ minutes: Int) {
+        ledger.addMinutes(minutes)
+        ScreenTimeController.reconcile()
+        refresh()
+    }
+
+    /// Zeroes the balance and re-shields immediately.
+    func zeroBalance() {
+        ledger.setBalanceSeconds(0)
+        ScreenTimeController.shieldNow()
+        refresh()
+    }
+
+    func startGrantSession() {
+        ScreenTimeController.startGrantSession()
+        refresh()
+    }
+
+    func shieldNow() {
+        ScreenTimeController.shieldNow()
+        refresh()
     }
 }

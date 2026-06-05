@@ -148,18 +148,27 @@ public final class LedgerController {
         return TickResult(state: s, shouldShield: shouldShield)
     }
 
-    #if DEBUG
-    /// Debug-only: add whole minutes directly to the balance, independent of
-    /// `secondsPerUnit`, so the on-device debug tab can credit an exact amount
-    /// (e.g. "Credit 3 min") for M2 acceptance testing.
+    /// Admin: add (or, with a negative value, remove) whole minutes directly,
+    /// independent of `secondsPerUnit`. Clamped at zero. Used by the developer
+    /// controls in Settings to drive the balance for testing the burn-down loop.
     @discardableResult
-    public func creditDebugMinutes(_ minutes: Int) -> LedgerState {
+    public func addMinutes(_ minutes: Int) -> LedgerState {
         var s = store.load()
-        s.balanceSeconds += max(0, minutes) * 60
+        s.balanceSeconds = max(0, s.balanceSeconds + minutes * 60)
         store.save(s)
         return s
     }
-    #endif
+
+    /// Admin: set the balance to an exact number of seconds (clamped at zero) and
+    /// clear any in-flight session. Used by the "Set balance to 0" control.
+    @discardableResult
+    public func setBalanceSeconds(_ seconds: Int) -> LedgerState {
+        var s = store.load()
+        s.balanceSeconds = max(0, seconds)
+        s.sessionStartBalanceSeconds = nil
+        store.save(s)
+        return s
+    }
 
     /// "yyyy-MM-dd" key for the local calendar day of `date`.
     public static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {

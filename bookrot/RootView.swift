@@ -33,7 +33,6 @@ struct RootView: View {
 struct MainTabView: View {
     let replayOnboarding: () -> Void
     @State private var selection = 0
-    @AppStorage("settings.showDebugTab") private var showDebugTab = false
 
     var body: some View {
         TabView(selection: $selection) {
@@ -46,11 +45,6 @@ struct MainTabView: View {
             SettingsView(replayOnboarding: replayOnboarding)
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
                 .tag(2)
-            if showDebugTab {
-                NavigationStack { ContentView() }
-                    .tabItem { Label("Debug", systemImage: "ladybug.fill") }
-                    .tag(3)
-            }
         }
     }
 }

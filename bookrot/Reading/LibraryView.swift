@@ -27,6 +27,7 @@ struct LibraryView: View {
             .navigationTitle("Library")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { BalancePill(text: balanceText) }
+                    .hideSharedBackgroundIfAvailable()
             }
             .navigationDestination(for: String.self) { bookID in
                 if let row = rows.first(where: { $0.id == bookID }) {
