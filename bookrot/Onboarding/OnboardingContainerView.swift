@@ -5,6 +5,7 @@ import FamilyControls
 struct OnboardingContainerView: View {
     @State private var vm: OnboardingViewModel
     @State private var working = false
+    @Environment(SubscriptionStore.self) private var store
 
     init(onComplete: @escaping () -> Void) {
         _vm = State(wrappedValue: OnboardingViewModel(onComplete: onComplete))
@@ -20,11 +21,19 @@ struct OnboardingContainerView: View {
                     insertion: .move(edge: .trailing).combined(with: .opacity),
                     removal: .move(edge: .leading).combined(with: .opacity)
                 ))
-            PrimaryButton(title: vm.continueTitle, enabled: vm.canContinue && !working) {
+            PrimaryButton(title: ctaTitle, enabled: vm.canContinue && !working && !store.isWorking) {
                 handleContinue()
             }
         }
         .padding(OnboardingTheme.screenPadding)
+    }
+
+    /// The paywall step's CTA reflects the real trial/subscribe state.
+    private var ctaTitle: String {
+        guard vm.step == .paywall else { return vm.continueTitle }
+        if working || store.isWorking { return "Please wait…" }
+        if store.isEntitled { return "Start reading" }
+        return store.showsFreeTrial(for: vm.selectedTier) ? "Start 7-day free trial" : "Subscribe"
     }
 
     private var header: some View {
@@ -169,6 +178,15 @@ struct OnboardingContainerView: View {
                 await PermissionsManager.requestScreenTimeIfAvailable()
                 working = false
                 vm.advance()
+            }
+        case .paywall:
+            // Already unlocked (e.g. restored) — just finish onboarding.
+            if store.isEntitled { vm.advance(); return }
+            working = true
+            Task {
+                let purchased = await store.purchase(tier: vm.selectedTier)
+                working = false
+                if purchased { vm.advance() }
             }
         default:
             vm.advance()

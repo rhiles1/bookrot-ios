@@ -371,71 +371,20 @@ struct ScienceScreen: View {
     }
 }
 
-// MARK: - Paywall (selectable tiers; mock until M7 StoreKit)
+// MARK: - Paywall (real StoreKit; purchase driven by the container CTA)
 
 struct PaywallScreen: View {
     @Binding var selectedTier: SubscriptionTier
 
     var body: some View {
         OnboardingScaffold(title: "Unlock bookrot",
-                           subtitle: "Start your 3-day free trial. Cancel anytime.") {
-            VStack(spacing: 12) {
-                ForEach(SubscriptionTier.allCases) { tier in
-                    TierCard(tier: tier, selected: selectedTier == tier) {
-                        withAnimation(OnboardingTheme.springy) { selectedTier = tier }
-                    }
-                }
-                Text("No charge today. Cancel anytime before your trial ends.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 6)
+                           subtitle: "Pick a plan to keep your apps locked until you read.") {
+            VStack(spacing: 16) {
+                PaywallTierList(selectedTier: $selectedTier)
+                PaywallLegalFooter()
             }
             .padding(.top, 8)
         }
-    }
-}
-
-private struct TierCard: View {
-    let tier: SubscriptionTier
-    let selected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? OnboardingTheme.accent : .secondary)
-                    .imageScale(.large)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(tier.title).font(.headline)
-                    Text(tier.priceText).font(.subheadline).foregroundStyle(.secondary)
-                    if let sub = tier.subtitle {
-                        Text(sub).font(.caption).foregroundStyle(.tertiary)
-                    }
-                }
-                Spacer()
-                if let badge = tier.badge {
-                    Text(badge)
-                        .font(.caption2).bold()
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(OnboardingTheme.brandGradient, in: Capsule())
-                        .foregroundStyle(.white)
-                }
-            }
-            .padding()
-            .background(
-                RoundedRectangle(cornerRadius: OnboardingTheme.cornerRadius)
-                    .fill(selected ? OnboardingTheme.accent.opacity(0.12) : Color(.secondarySystemBackground))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: OnboardingTheme.cornerRadius)
-                    .strokeBorder(selected ? OnboardingTheme.accent : Color.clear, lineWidth: 2)
-            )
-        }
-        .buttonStyle(.plain)
-        .animation(OnboardingTheme.springy, value: selected)
     }
 }
 

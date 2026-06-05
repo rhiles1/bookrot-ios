@@ -34,12 +34,11 @@ two-step opaque shield, Home/Library/Settings, reading streak.
 
 ## 1. Hard gates (do these or you can't ship)
 
-- [ ] 🟥 **Family Controls *Distribution* entitlement approved for all 4 bundle IDs.**
-  The dev entitlement got us building; App Store/TestFlight distribution needs the
-  approved entitlement on `talos.bookrot`, `.bookrotMonitor`, `.bookrotShield`,
-  `.bookrotShieldAction`. Confirm each App ID has the capability + the distribution
-  provisioning profile includes `com.apple.developer.family-controls`. Verify by
-  shipping a build to **TestFlight** (internal) and confirming shielding still works.
+- [ ] 🟥 **Family Controls entitlement — approved account-wide.** Apple now grants
+  this once per account (single form), not per bundle ID. Remaining work is just
+  verification: confirm each target's App ID / distribution provisioning profile has
+  the capability, then ship a **TestFlight** build and confirm shielding still works
+  under distribution signing. (Tracked in Phase 6.)
 - [ ] 🟥 **Wire up real payments (M7).** See §2 — this is the biggest remaining task.
 - [ ] 🟥 **Enforce the paywall gate.** Implement `entitlementActive` from StoreKit and
   actually block the earn/shield loop behind it (with `hardPaywall = true`), per spec.

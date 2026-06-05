@@ -1,7 +1,8 @@
 import SwiftUI
+import BookrotKit
 
-/// Top-level routing: first-run users see onboarding; afterward they land in the
-/// app (currently the M0 debug screen, replaced by the dashboard/reader later).
+/// Top-level routing: first-run users see onboarding; afterward access is gated
+/// by an active subscription (hard paywall), then they land in the main app.
 struct RootView: View {
     // Debug launch args: `-onboardingStartStep N` jumps into onboarding at step N;
     // `-replayOnboarding 1` forces onboarding from the start; `-skipOnboarding 1`
@@ -11,22 +12,57 @@ struct RootView: View {
         && UserDefaults.standard.integer(forKey: "onboardingStartStep") == 0
         && !UserDefaults.standard.bool(forKey: "replayOnboarding")
 
+    @State private var store = SubscriptionStore()
     @AppStorage("settings.appearance") private var appearance: AppAppearance = .system
 
     var body: some View {
         Group {
-            if onboardingComplete {
+            if !onboardingComplete {
+                OnboardingContainerView {
+                    withAnimation { onboardingComplete = true }
+                }
+            } else if checkingEntitlement {
+                entitlementSplash
+            } else if gated {
+                PaywallView()
+            } else {
                 MainTabView(replayOnboarding: {
                     OnboardingStore.reset()
                     withAnimation { onboardingComplete = false }
                 })
-            } else {
-                OnboardingContainerView {
-                    withAnimation { onboardingComplete = true }
-                }
             }
         }
+        .environment(store)
         .preferredColorScheme(appearance.colorScheme)
+        .task { await store.start() }
+    }
+
+    private var entitlementSplash: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "books.vertical.fill")
+                .font(.system(size: 44))
+                .foregroundStyle(OnboardingTheme.accent)
+            ProgressView()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Show a brief splash while the first entitlement check runs (hard paywall
+    /// only), so entitled users never flash the paywall.
+    private var checkingEntitlement: Bool {
+        AppConfig.hardPaywall && !store.entitlementsLoaded
+    }
+
+    /// Whether to block access behind the paywall. We wait for the first
+    /// entitlement check so entitled users never see a flash of the paywall.
+    private var gated: Bool {
+        guard AppConfig.hardPaywall, store.entitlementsLoaded, !store.isEntitled else { return false }
+        #if DEBUG
+        // Until the local StoreKit config is attached to the scheme, no products
+        // load — don't lock the app out of testing in Debug builds.
+        if store.products.isEmpty { return false }
+        #endif
+        return true
     }
 }
 

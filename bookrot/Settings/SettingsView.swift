@@ -1,10 +1,13 @@
 import SwiftUI
+import StoreKit
 import BookrotKit
 import FamilyControls
 
 struct SettingsView: View {
     @State private var vm = SettingsViewModel()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(SubscriptionStore.self) private var store
+    @State private var showManageSubscriptions = false
     @AppStorage("settings.bionicReading") private var bionicReading = false
     @AppStorage("settings.appearance") private var appearance: AppAppearance = .system
 
@@ -121,6 +124,24 @@ struct SettingsView: View {
 
                 Section {
                     HStack {
+                        Text("Status")
+                        Spacer()
+                        Text(store.isEntitled ? "Active" : "Inactive")
+                            .foregroundStyle(store.isEntitled ? OnboardingTheme.accent : .secondary)
+                    }
+                    Button("Restore Purchases") {
+                        Task { await store.restore() }
+                    }
+                    .disabled(store.isWorking)
+                    Button("Manage Subscription") { showManageSubscriptions = true }
+                    Link("Terms of Use", destination: AppConfig.termsOfUseURL)
+                    Link("Privacy Policy", destination: AppConfig.privacyPolicyURL)
+                } header: {
+                    Text("Subscription")
+                }
+
+                Section {
+                    HStack {
                         Text("Balance")
                         Spacer()
                         Text(vm.balanceText)
@@ -142,6 +163,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
             .familyActivityPicker(isPresented: $vm.presentPicker, selection: $vm.selection)
             .onChange(of: vm.selection) { vm.persistSelection() }
             .onAppear { vm.refresh() }
@@ -154,4 +176,5 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView(replayOnboarding: {})
+        .environment(SubscriptionStore())
 }

@@ -13,4 +13,13 @@ public enum AppConfig {
     /// capability added to all 4 targets. Gates the real Screen Time onboarding
     /// steps (authorization + app picker).
     public static let screenTimeAvailable = true
+
+    // MARK: Links & contact
+    //
+    // URL scheme is fixed now so paywall/Settings links never change; the pages
+    // themselves are hosted in Phase 4 (Next.js site under `web/`).
+
+    public static let privacyPolicyURL = URL(string: "https://bookrot.app/privacy")!
+    public static let termsOfUseURL = URL(string: "https://bookrot.app/terms")!
+    public static let supportEmail = "support@bookrot.app"
 }

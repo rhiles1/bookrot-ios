@@ -26,18 +26,20 @@ public enum SubscriptionTier: String, CaseIterable, Codable, Identifiable, Senda
         }
     }
 
+    /// Fallback price text used only until live StoreKit prices load. The real
+    /// localized price comes from the `Product` at runtime.
     public var priceText: String {
         switch self {
-        case .yearly: return "$99.99 / year"
-        case .monthly: return "$19.99 / month"
-        case .lifetime: return "$399.99 once"
+        case .yearly: return "$49.99 / year"
+        case .monthly: return "$7.99 / month"
+        case .lifetime: return "$99.99 once"
         }
     }
 
     /// Short secondary line (e.g. effective monthly cost) for richer cards.
     public var subtitle: String? {
         switch self {
-        case .yearly: return "Just $8.33/mo, billed yearly"
+        case .yearly: return "7-day free trial, then $49.99/yr"
         case .monthly: return "Flexible, cancel anytime"
         case .lifetime: return "Pay once, yours forever"
         }
@@ -46,9 +48,12 @@ public enum SubscriptionTier: String, CaseIterable, Codable, Identifiable, Senda
     /// Promotional badge shown on the card, if any.
     public var badge: String? {
         switch self {
-        case .yearly: return "3 DAYS FREE"
+        case .yearly: return "7 DAYS FREE"
         case .monthly: return nil
         case .lifetime: return "BEST VALUE"
         }
     }
+
+    /// Whether this tier offers an introductory free trial.
+    public var hasFreeTrial: Bool { self == .yearly }
 }
