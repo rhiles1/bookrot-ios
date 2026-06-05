@@ -82,7 +82,7 @@ conflict-of-laws rules.
 
 ## 10. Contact
 
-Questions about these Terms? Email **support@bookrot.app**.
+Questions about these Terms? Email **bookrot6@gmail.com**.
 
 ## Apple standard EULA
 

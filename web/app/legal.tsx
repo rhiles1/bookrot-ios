@@ -27,7 +27,7 @@ export default function LegalPage({ slug }: { slug: "privacy" | "terms" }) {
       </article>
       <footer className={styles.footer}>
         <span>© {new Date().getFullYear()} bookrot</span>
-        <a href="mailto:support@bookrot.app">support@bookrot.app</a>
+        <a href="mailto:bookrot6@gmail.com">bookrot6@gmail.com</a>
       </footer>
     </main>
   );

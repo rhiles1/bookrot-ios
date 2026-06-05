@@ -76,6 +76,6 @@ by updating the "Last updated" date above.
 
 ## Contact
 
-Questions about privacy? Email us at **support@bookrot.app**.
+Questions about privacy? Email us at **bookrot6@gmail.com**.
 
 [Legal Entity] — governed by the laws of [Jurisdiction].

@@ -19,13 +19,13 @@ export default function Home() {
           <Link className={styles.secondary} href="/terms">
             Terms of Use
           </Link>
-          <a className={styles.secondary} href="mailto:support@bookrot.app">
+          <a className={styles.secondary} href="mailto:bookrot6@gmail.com">
             Support
           </a>
         </div>
       </section>
       <footer className={styles.footer}>
-        © {new Date().getFullYear()} bookrot · support@bookrot.app
+        © {new Date().getFullYear()} bookrot · bookrot6@gmail.com
       </footer>
     </main>
   );

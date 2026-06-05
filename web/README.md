@@ -12,12 +12,14 @@ Railway) and the app links to it.
 | `/privacy` | Privacy Policy (App Store Connect Privacy URL)   |
 | `/terms`   | Terms of Use / EULA (paywall + Settings link)    |
 
-The app expects these to be served at:
+The app links to these (see `BookrotKit/Sources/BookrotKit/AppConfig.swift`),
+currently served from the Vercel deployment:
 
-- `https://bookrot.app/privacy`
-- `https://bookrot.app/terms`
+- `https://bookrot-six.vercel.app/privacy`
+- `https://bookrot-six.vercel.app/terms`
 
-(see `BookrotKit/Sources/BookrotKit/AppConfig.swift`).
+If you later attach a custom domain (e.g. `bookrot.app`), update the URLs in
+`AppConfig.swift` to match.
 
 ## Content
 

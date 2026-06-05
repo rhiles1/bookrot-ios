@@ -32,7 +32,7 @@ manifests (app + all three extensions) before submitting.
 
 ## Other submission privacy fields
 
-- **Privacy Policy URL:** https://bookrot.app/privacy (hosted in Phase 4)
+- **Privacy Policy URL:** https://bookrot-six.vercel.app/privacy
 - **License Agreement:** Apple standard EULA + our Terms of Use
-  (https://bookrot.app/terms)
-- **Support URL:** to be set in Phase 4 (and `support@bookrot.app`).
+  (https://bookrot-six.vercel.app/terms)
+- **Support URL:** https://bookrot-six.vercel.app (support email `bookrot6@gmail.com`).
