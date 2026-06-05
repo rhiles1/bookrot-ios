@@ -29,6 +29,16 @@ final class ReaderViewModel {
     var canGoPrev: Bool { chapterIndex > 0 }
     var canGoNext: Bool { chapterIndex < book.chapters.count - 1 }
 
+    /// Where to scroll to when first opening the book mid-chapter: the first
+    /// unread unit in the saved chapter (so the reader lands on the next thing to
+    /// read). `nil` when the chapter is untouched (start at the top) — falls back
+    /// to the last unit when the chapter is fully read.
+    var resumeUnitID: String? {
+        let units = chapter.units
+        guard units.contains(where: { progress.isRead($0.id) }) else { return nil }
+        return units.first(where: { !progress.isRead($0.id) })?.id ?? units.last?.id
+    }
+
     /// True when every unit in the current chapter has been read.
     var isChapterComplete: Bool {
         let units = chapter.units

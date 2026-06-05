@@ -4,6 +4,7 @@ import BookrotKit
 struct LibraryView: View {
     @State private var rows: [Row] = []
     @State private var balanceText: String = LedgerState.minutesText(0)
+    @State private var query: String = ""
 
     /// A library entry plus its progress, used for display and sorting.
     struct Row: Identifiable {
@@ -17,13 +18,32 @@ struct LibraryView: View {
         var started: Bool { readUnits > 0 }
     }
 
+    /// Rows filtered by the current search query (title or author). Sorting from
+    /// `reload()` is preserved.
+    private var filteredRows: [Row] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return rows }
+        return rows.filter {
+            $0.entry.title.localizedCaseInsensitiveContains(q)
+                || $0.entry.author.localizedCaseInsensitiveContains(q)
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            List(rows) { row in
-                NavigationLink(value: row.id) {
-                    rowView(row)
+            List {
+                if filteredRows.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else {
+                    ForEach(filteredRows) { row in
+                        NavigationLink(value: row.id) {
+                            rowView(row)
+                        }
+                    }
                 }
             }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Search by title or author")
             .navigationTitle("Library")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { BalancePill(text: balanceText) }

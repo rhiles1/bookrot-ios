@@ -17,6 +17,10 @@ struct ReaderView: View {
     /// the reader can't leak through and mark a unit read.
     @State private var interactionReady = false
 
+    /// One-shot: on the first appearance of the resumed chapter, scroll to where
+    /// the user left off. Chapter changes after that start at the top.
+    @State private var didInitialScroll = false
+
     // MARK: Chapter pager (Snapchat-style interactive drag)
     /// Live horizontal drag translation of the chapter pager.
     @State private var dragOffset: CGFloat = 0
@@ -184,29 +188,48 @@ struct ReaderView: View {
 
     private func chapterPage(_ index: Int) -> some View {
         let chapter = vm.book.chapters[index]
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(chapter.title)
-                    .font(.system(.title2, design: .serif).weight(.bold))
-                    .padding(.top, 8)
-                ForEach(chapter.units) { unit in
-                    UnitView(unit: unit, read: vm.isRead(unit),
-                             bionic: bionicReading) {
-                        // Only the centered (current) chapter is tappable.
-                        guard interactionReady, index == vm.chapterIndex else { return }
-                        vm.tapUnit(unit)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(chapter.title)
+                        .font(.system(.title2, design: .serif).weight(.bold))
+                        .padding(.top, 8)
+                    ForEach(chapter.units) { unit in
+                        UnitView(unit: unit, read: vm.isRead(unit),
+                                 bionic: bionicReading) {
+                            // Only the centered (current) chapter is tappable.
+                            guard interactionReady, index == vm.chapterIndex else { return }
+                            vm.tapUnit(unit)
+                        }
+                        .id(unit.id)
                     }
                 }
+                .padding(.horizontal, 20)
+                // Constant insets reserve room for the bars so the page sits clear
+                // of them.
+                .padding(.top, topBarHeight + 8)
+                .padding(.bottom, bottomBarHeight + 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 20)
-            // Constant insets reserve room for the bars so the page sits clear of
-            // them.
-            .padding(.top, topBarHeight + 8)
-            .padding(.bottom, bottomBarHeight + 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollIndicators(.hidden)
+            .onAppear { resumeIfNeeded(index: index, proxy: proxy) }
         }
-        .scrollIndicators(.hidden)
         .id(index)
+    }
+
+    /// On first showing the resumed chapter, jump (without animation) to the unit
+    /// the reader left off at, placing it just below the top bar.
+    private func resumeIfNeeded(index: Int, proxy: ScrollViewProxy) {
+        guard index == vm.chapterIndex, !didInitialScroll else { return }
+        didInitialScroll = true
+        guard let anchor = vm.resumeUnitID else { return }
+        DispatchQueue.main.async {
+            var tx = Transaction()
+            tx.disablesAnimations = true
+            withTransaction(tx) {
+                proxy.scrollTo(anchor, anchor: UnitPoint(x: 0.5, y: 0.12))
+            }
+        }
     }
 
     private func pagerDrag(width: CGFloat) -> some Gesture {
