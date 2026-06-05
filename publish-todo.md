@@ -42,9 +42,9 @@ two-step opaque shield, Home/Library/Settings, reading streak.
 - [ ] 🟥 **Wire up real payments (M7).** See §2 — this is the biggest remaining task.
 - [ ] 🟥 **Enforce the paywall gate.** Implement `entitlementActive` from StoreKit and
   actually block the earn/shield loop behind it (with `hardPaywall = true`), per spec.
-- [ ] 🟥 **Add `PrivacyInfo.xcprivacy` (privacy manifest)** to the app + extensions,
-  declaring required-reason API use (UserDefaults `CA92.1`, file timestamp if used),
-  and "no tracking / no data collected." Apple rejects new submissions without it.
+- [x] 🟥 **Add `PrivacyInfo.xcprivacy` (privacy manifest)** to the app + extensions,
+  declaring required-reason API use (UserDefaults `CA92.1`) and "no tracking / no
+  data collected." *(Done Phase 2 — all 4 targets.)*
 - [ ] 🟥 **Privacy Policy URL + Terms (EULA) URL**, publicly hosted and linked from the
   paywall and Settings (App Review 3.1.2 requires both on subscription paywalls).
 - [ ] 🟥 **Remove all test/dummy content & developer cheats from the shipping build**
@@ -89,14 +89,14 @@ must match between code and App Store Connect):
 
 ## 3. Legal, privacy & compliance
 
-- [ ] 🟥 **Privacy Policy** (hosted) — covers Screen Time data staying on-device,
-  no third-party sharing, no tracking.
-- [ ] 🟥 **Terms of Use / EULA** (Apple's standard EULA link is acceptable, or custom).
-- [ ] 🟥 **App Privacy "nutrition label"** in App Store Connect — for a local-only app
-  with no analytics this is "**Data Not Collected**." Keep it accurate if you add
-  analytics later.
-- [ ] 🟥 **Export compliance**: set `ITSAppUsesNonExemptEncryption = NO` in Info.plist
-  (assuming only standard HTTPS) to skip the per-submission encryption question.
+- [x] 🟥 **Privacy Policy** written (`legal/privacy-policy.md`) — *hosting in Phase 4.*
+- [x] 🟥 **Terms of Use / EULA** written (`legal/terms-of-use.md`, + Apple standard
+  EULA link) — *hosting in Phase 4.*
+- [x] 🟥 **App Privacy "nutrition label"** answers drafted (`legal/app-privacy.md`,
+  "Data Not Collected") — *enter in App Store Connect at submission (Phase 6).*
+- [ ] 🟥 **Export compliance**: add the build setting
+  `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` to the **bookrot** app target
+  (Debug + Release). *(Human step — synthesized Info.plist; see chat.)*
 - [ ] 🟧 **App Review notes**: explain bookrot is *individual* device management for
   focus/productivity (the allowed Family Controls use), how the earn→unlock loop works,
   and a quick way for the reviewer to test earning. Note Screen Time needs a real device.
