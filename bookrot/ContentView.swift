@@ -15,8 +15,46 @@ struct ContentView: View {
     @State private var lastEcho: String?
     @State private var roundTripConfirmed = false
 
+    @State private var authorized = false
+    @State private var selectedCount = 0
+    @State private var balanceMinutes = 0
+    @State private var isShielded = true
+
     var body: some View {
         Form {
+            Section {
+                LabeledContent("Authorized", value: authorized ? "Yes" : "No")
+                if !authorized {
+                    Button("Request Screen Time access") {
+                        Task { _ = await ScreenTimeController.requestAuthorization(); refresh() }
+                    }
+                }
+                LabeledContent("Apps selected", value: "\(selectedCount)")
+                LabeledContent("Balance", value: LedgerState.minutesText(balanceMinutes))
+                LabeledContent("Shielded", value: isShielded ? "Yes" : "No")
+            } header: {
+                Text("Screen Time (M2)")
+            } footer: {
+                Text("Shielding only works on a physical device. Pick apps in Settings, then use the buttons below to drive the burn-down loop.")
+            }
+
+            Section("M2 manual controls") {
+                #if DEBUG
+                Button("Credit 3 min") {
+                    LedgerController().creditDebugMinutes(3); ScreenTimeController.reconcile(); refresh()
+                }
+                #endif
+                Button("Start grant session (unshield + arm)") {
+                    ScreenTimeController.startGrantSession(); refresh()
+                }
+                Button("Shield now") {
+                    ScreenTimeController.shieldNow(); refresh()
+                }
+                Button("Reset balance to 0", role: .destructive) {
+                    LedgerController().debit(units: 1_000_000); ScreenTimeController.shieldNow(); refresh()
+                }
+            }
+
             Section("App Group") {
                 LabeledContent("Suite", value: AppGroup.identifier)
             }
@@ -52,6 +90,12 @@ struct ContentView: View {
         lastWrittenToken = AppGroupProbe.lastAppWrite()
         lastEcho = AppGroupProbe.lastEcho()
         roundTripConfirmed = AppGroupProbe.roundTripConfirmed
+
+        authorized = ScreenTimeController.isAuthorized
+        selectedCount = FamilySelectionStore.applicationTokens.count
+        let state = LedgerController().state
+        balanceMinutes = state.spendableMinutes
+        isShielded = state.isShielded
     }
 }
 

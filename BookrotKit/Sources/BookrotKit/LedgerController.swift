@@ -91,9 +91,105 @@ public final class LedgerController {
         return s
     }
 
+    // MARK: - Grant (burn-down) session — M2 core math
+    //
+    // These are pure, host-testable. The iOS-only Screen Time orchestration
+    // (DeviceActivity / ManagedSettings / FamilyControls) lives in
+    // `ScreenTimeController` and calls into these so the accounting is verified
+    // by unit tests rather than only on device.
+
+    /// Records the shield state. Sole sanctioned mutator of `isShielded`.
+    @discardableResult
+    public func setShielded(_ shielded: Bool) -> LedgerState {
+        var s = store.load()
+        s.isShielded = shielded
+        store.save(s)
+        return s
+    }
+
+    /// Begins a burn-down session: snapshots the current balance, marks the apps
+    /// unshielded, and returns the cumulative minute thresholds (1…N) to pre-arm
+    /// as `DeviceActivityEvent`s, where `N = min(floor(balance/60), 19)`.
+    ///
+    /// Returns `nil` when nothing is spendable (< 1:00 banked) — the caller
+    /// should keep the apps shielded in that case.
+    @discardableResult
+    public func beginGrantSession() -> GrantPlan? {
+        var s = store.load()
+        guard s.balanceSeconds >= 60 else { return nil }
+        let n = min(s.balanceSeconds / 60, GrantPlan.maxThresholds)
+        guard n >= 1 else { return nil }
+        s.sessionStartBalanceSeconds = s.balanceSeconds
+        s.isShielded = false
+        store.save(s)
+        return GrantPlan(thresholdsMinutes: Array(1...n))
+    }
+
+    /// Applies a `tick.k` threshold event from the monitor: recomputes the
+    /// balance from `sessionStartBalanceSeconds` (never decrements blindly, since
+    /// recent iOS can fire ticks early), and decides whether to re-shield.
+    ///
+    /// Re-shields when the remaining balance drops below 1:00 or the session
+    /// reaches the pre-armed cap (k == 19). Recomputing from the session start
+    /// also makes partial usage correct: if the user only used 3 of 5 granted
+    /// minutes, only ticks 1–3 fire and the balance reflects exactly that.
+    @discardableResult
+    public func applyTick(minute k: Int) -> TickResult {
+        var s = store.load()
+        let start = s.sessionStartBalanceSeconds ?? s.balanceSeconds
+        s.balanceSeconds = max(0, start - max(0, k) * 60)
+        var shouldShield = false
+        if s.balanceSeconds < 60 || k >= GrantPlan.maxThresholds {
+            shouldShield = true
+            s.isShielded = true
+            s.sessionStartBalanceSeconds = nil
+        }
+        store.save(s)
+        return TickResult(state: s, shouldShield: shouldShield)
+    }
+
+    #if DEBUG
+    /// Debug-only: add whole minutes directly to the balance, independent of
+    /// `secondsPerUnit`, so the on-device debug tab can credit an exact amount
+    /// (e.g. "Credit 3 min") for M2 acceptance testing.
+    @discardableResult
+    public func creditDebugMinutes(_ minutes: Int) -> LedgerState {
+        var s = store.load()
+        s.balanceSeconds += max(0, minutes) * 60
+        store.save(s)
+        return s
+    }
+    #endif
+
     /// "yyyy-MM-dd" key for the local calendar day of `date`.
     public static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+}
+
+/// The pre-armed threshold plan returned by `beginGrantSession()`.
+public struct GrantPlan: Equatable {
+    /// Cumulative minute thresholds to arm as events: [1, 2, … N].
+    public let thresholdsMinutes: [Int]
+
+    /// iOS caps a single monitoring session at ~20 concurrent events; we arm at
+    /// most 19 minute-thresholds in one grant and re-arm from the app for more.
+    public static let maxThresholds = 19
+
+    public init(thresholdsMinutes: [Int]) {
+        self.thresholdsMinutes = thresholdsMinutes
+    }
+}
+
+/// Outcome of applying a `tick.k` event to the ledger.
+public struct TickResult: Equatable {
+    public let state: LedgerState
+    /// True when the caller should (re)shield the chosen apps now.
+    public let shouldShield: Bool
+
+    public init(state: LedgerState, shouldShield: Bool) {
+        self.state = state
+        self.shouldShield = shouldShield
     }
 }

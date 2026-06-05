@@ -12,14 +12,15 @@ import ManagedSettings
 // Make sure that your class name matches the NSExtensionPrincipalClass in your Info.plist.
 class ShieldActionExtension: ShieldActionDelegate {
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
-        // Handle the action as needed.
+        // The shield can't launch bookrot directly; dismissing returns the user
+        // to the Home Screen, where they can open bookrot to read and earn time.
         switch action {
         case .primaryButtonPressed:
             completionHandler(.close)
         case .secondaryButtonPressed:
             completionHandler(.defer)
-        @unknown default:
-            fatalError()
+        default:
+            completionHandler(.close)
         }
     }
     

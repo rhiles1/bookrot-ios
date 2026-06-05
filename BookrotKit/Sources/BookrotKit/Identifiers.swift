@@ -4,9 +4,9 @@ import Foundation
 /// extensions never disagree on a string literal.
 public enum Identifiers {
     public static let app = "talos.bookrot"
-    public static let monitorExtension = "talos.bookrot.monitor"
-    public static let shieldExtension = "talos.bookrot.shield"
-    public static let shieldActionExtension = "talos.bookrot.shieldaction"
+    public static let monitorExtension = "talos.bookrot.bookrotMonitor"
+    public static let shieldExtension = "talos.bookrot.bookrotShield"
+    public static let shieldActionExtension = "talos.bookrot.bookrotShieldAction"
 
     /// The single DeviceActivity monitoring session used for the burn-down loop (M2).
     public static let grantActivityName = "grant"

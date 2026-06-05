@@ -26,21 +26,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
     }
 }
 
-/// App-local settings that aren't part of the shared ledger/earn state.
-///
-/// The blocked-apps list here is a MOCK: it stores plain app names so the
-/// Settings UI is functional before Screen Time is wired up. The real selection
-/// is a `FamilyActivitySelection` captured via `FamilyActivityPicker` and stored
-/// in the App Group (`SharedStore.saveSelectionData`) in M2.
-enum SettingsStore {
-    private static let blockedAppsKey = "settings.blockedApps.mock"
-    private static var defaults: UserDefaults { .standard }
-
-    static func loadBlockedApps() -> Set<String> {
-        Set(defaults.stringArray(forKey: blockedAppsKey) ?? [])
-    }
-
-    static func saveBlockedApps(_ apps: Set<String>) {
-        defaults.set(Array(apps).sorted(), forKey: blockedAppsKey)
-    }
-}
+// The real blocked-apps selection is a `FamilyActivitySelection` captured via
+// `FamilyActivityPicker` (Settings) and stored in the App Group through
+// `FamilySelectionStore` / `SharedStore.saveSelectionData` (M2). The earlier
+// name-based mock store was removed when the real picker landed.

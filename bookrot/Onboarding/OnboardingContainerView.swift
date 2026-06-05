@@ -1,5 +1,6 @@
 import SwiftUI
 import BookrotKit
+import FamilyControls
 
 struct OnboardingContainerView: View {
     @State private var vm: OnboardingViewModel
@@ -111,13 +112,37 @@ struct OnboardingContainerView: View {
                     : "Setup finishes once the build has the Family Controls entitlement. For now, tap Continue."
             )
         case .appPicker:
-            OnboardingHero(
-                systemImage: "apps.iphone",
-                title: "Choose apps to lock",
-                message: "Next you'll pick which apps stay locked until you read.",
-                footnote: AppConfig.screenTimeAvailable ? nil
-                    : "The app picker needs the Family Controls entitlement. We'll enable this step on device soon."
-            )
+            if AppConfig.screenTimeAvailable {
+                OnboardingHero(
+                    systemImage: "apps.iphone",
+                    title: "Choose apps to lock",
+                    message: "Pick the apps that stay locked until you read. Your choice is private — bookrot only receives opaque tokens.",
+                    extra: {
+                        Button {
+                            vm.presentAppPicker = true
+                        } label: {
+                            Text(vm.appSelectionSummary)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(OnboardingTheme.accent)
+                                .padding(.vertical, 12)
+                                .frame(maxWidth: .infinity)
+                                .background(
+                                    RoundedRectangle(cornerRadius: OnboardingTheme.cornerRadius)
+                                        .stroke(OnboardingTheme.accent.opacity(0.5), lineWidth: 1.5)
+                                )
+                        }
+                    }
+                )
+                .familyActivityPicker(isPresented: $vm.presentAppPicker, selection: $vm.appSelection)
+                .onChange(of: vm.appSelection) { vm.persistAppSelection() }
+            } else {
+                OnboardingHero(
+                    systemImage: "apps.iphone",
+                    title: "Choose apps to lock",
+                    message: "Next you'll pick which apps stay locked until you read.",
+                    footnote: "The app picker needs the Family Controls entitlement. We'll enable this step on device soon."
+                )
+            }
         case .notificationsPermission:
             OnboardingHero(
                 systemImage: "bell.badge",

@@ -8,45 +8,36 @@
 import DeviceActivity
 import BookrotKit
 
-// Optionally override any of the functions below.
-// Make sure that your class name matches the NSExtensionPrincipalClass in your Info.plist.
+/// Thin monitor extension for the burn-down loop (M2). It does no networking and
+/// no heavy work — it only reacts to pre-armed minute thresholds and updates the
+/// shared ledger / shield via `ScreenTimeController`.
 class DeviceActivityMonitorExtension: DeviceActivityMonitor {
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
 
-        // M0 App Group proof: echo the app's probe token back through the shared
-        // container so the app can confirm the cross-process round-trip on device.
-        // (Real burn-down accounting is wired in M2.)
-        AppGroupProbe.echoFromExtension()
+        // New day: apply the midnight reset, then ensure apps are shielded if
+        // there's nothing spendable banked.
+        let ledger = LedgerController()
+        ledger.applyMidnightResetIfNeeded()
+        if ledger.state.balanceSeconds < 60 {
+            ScreenTimeController.shieldNow()
+        }
     }
-    
+
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
-        
-        // Handle the end of the interval.
+
+        // End of the daily window: clear any in-flight session so the next day
+        // starts clean.
+        ScreenTimeController.shieldNow()
     }
-    
+
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
-        
-        // Handle the event reaching its threshold.
-    }
-    
-    override func intervalWillStartWarning(for activity: DeviceActivityName) {
-        super.intervalWillStartWarning(for: activity)
-        
-        // Handle the warning before the interval starts.
-    }
-    
-    override func intervalWillEndWarning(for activity: DeviceActivityName) {
-        super.intervalWillEndWarning(for: activity)
-        
-        // Handle the warning before the interval ends.
-    }
-    
-    override func eventWillReachThresholdWarning(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
-        super.eventWillReachThresholdWarning(event, activity: activity)
-        
-        // Handle the warning before the event reaches its threshold.
+
+        // "tick.k" => k minutes of monitored usage elapsed this session.
+        // ScreenTimeController recomputes the balance from the session start and
+        // re-shields when the grant is spent.
+        ScreenTimeController.handleTick(event.rawValue)
     }
 }

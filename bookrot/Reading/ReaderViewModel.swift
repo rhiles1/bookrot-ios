@@ -75,7 +75,14 @@ final class ReaderViewModel {
         persistProgress()
         balanceSeconds = ledger.credit(units: 1).balanceSeconds
         ReadingStatsStore.record(units: 1)
+        syncShield()
         autoAdvanceIfChapterComplete()
+    }
+
+    /// Reconciles the shield with the new balance (unshield + (re)arm once ≥ 1:00
+    /// is banked). No-op until Screen Time is authorized and apps are chosen.
+    private func syncShield() {
+        ScreenTimeController.reconcile()
     }
 
     /// When the final unit of a chapter is read, advance to the next chapter

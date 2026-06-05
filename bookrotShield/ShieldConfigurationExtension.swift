@@ -9,27 +9,46 @@ import ManagedSettings
 import ManagedSettingsUI
 import UIKit
 
-// Override the functions below to customize the shields used in various situations.
-// The system provides a default appearance for any methods that your subclass doesn't override.
-// Make sure that your class name matches the NSExtensionPrincipalClass in your Info.plist.
+/// Customizes the block screen shown over a shielded app. Kept lightweight — the
+/// shield extension runs in a memory-limited process. Full visual polish is M8;
+/// this is bookrot's baseline branded block screen.
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
+
+    private var bookrotShield: ShieldConfiguration {
+        let accent = UIColor(red: 0.35, green: 0.34, blue: 0.84, alpha: 1.0)
+        return ShieldConfiguration(
+            backgroundBlurStyle: .systemThinMaterialDark,
+            backgroundColor: nil,
+            icon: UIImage(systemName: "book.closed.fill"),
+            title: ShieldConfiguration.Label(
+                text: "Locked until you read",
+                color: .label
+            ),
+            subtitle: ShieldConfiguration.Label(
+                text: "Open bookrot and read to earn time for this app.",
+                color: .secondaryLabel
+            ),
+            primaryButtonLabel: ShieldConfiguration.Label(
+                text: "OK",
+                color: .white
+            ),
+            primaryButtonBackgroundColor: accent
+        )
+    }
+
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        // Customize the shield as needed for applications.
-        ShieldConfiguration()
+        bookrotShield
     }
-    
+
     override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
-        // Customize the shield as needed for applications shielded because of their category.
-        ShieldConfiguration()
+        bookrotShield
     }
-    
+
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        // Customize the shield as needed for web domains.
-        ShieldConfiguration()
+        bookrotShield
     }
-    
+
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
-        // Customize the shield as needed for web domains shielded because of their category.
-        ShieldConfiguration()
+        bookrotShield
     }
 }

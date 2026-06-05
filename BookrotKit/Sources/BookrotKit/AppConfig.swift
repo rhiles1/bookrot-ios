@@ -9,7 +9,8 @@ public enum AppConfig {
     public static let hardPaywall = true
 
     /// True once the Family Controls entitlement + capability are live on the
-    /// build. Flip on after the paid Apple Developer account is active and the
-    /// capability is added in Xcode. Gates the real Screen Time onboarding steps.
-    public static let screenTimeAvailable = false
+    /// build. Live as of M2: paid Apple Developer account active, Family Controls
+    /// capability added to all 4 targets. Gates the real Screen Time onboarding
+    /// steps (authorization + app picker).
+    public static let screenTimeAvailable = true
 }

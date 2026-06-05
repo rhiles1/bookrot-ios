@@ -1,5 +1,6 @@
 import SwiftUI
 import BookrotKit
+import FamilyControls
 
 @MainActor
 @Observable
@@ -8,8 +9,13 @@ final class SettingsViewModel {
     /// Index into `rewardOptions`; the reward slider snaps to these discrete
     /// stops (and ticks once per stop) rather than every whole second.
     var rewardIndex: Double
-    var blockedApps: Set<String>
     var resetAtMidnight: Bool
+
+    /// The real Family Controls app selection (opaque tokens). Bound to the
+    /// `FamilyActivityPicker`; persisted to the App Group on change.
+    var selection: FamilyActivitySelection
+    var presentPicker = false
+    private(set) var authorized: Bool
 
     @ObservationIgnored private let ledger = LedgerController()
 
@@ -17,15 +23,13 @@ final class SettingsViewModel {
     static let rewardOptions = [1, 15, 30, 45, 60, 120]
     static var maxRewardIndex: Double { Double(rewardOptions.count - 1) }
 
-    /// Apps offered in the mock blocker (reuses the onboarding app list).
-    let appOptions = OnboardingContent.apps
-
     init() {
         let answers = OnboardingStore.loadAnswers()
         name = answers.name
         rewardIndex = Double(Self.nearestIndex(for: SharedStore.loadEarnSettings().secondsPerUnit))
-        blockedApps = SettingsStore.loadBlockedApps()
         resetAtMidnight = ledger.state.resetAtMidnight
+        selection = FamilySelectionStore.load() ?? FamilyActivitySelection()
+        authorized = ScreenTimeController.isAuthorized
     }
 
     private static func nearestIndex(for seconds: Int) -> Int {
@@ -67,12 +71,34 @@ final class SettingsViewModel {
         SharedStore.saveEarnSettings(settings)
     }
 
-    func toggleBlockedApp(_ app: String) {
-        if blockedApps.contains(app) { blockedApps.remove(app) } else { blockedApps.insert(app) }
-        SettingsStore.saveBlockedApps(blockedApps)
-    }
-
     func persistResetAtMidnight() {
         ledger.setResetAtMidnight(resetAtMidnight)
+    }
+
+    // MARK: Screen Time
+
+    var authStatusText: String { authorized ? "Allowed" : "Not allowed" }
+
+    /// Human-readable summary of what's selected, e.g. "3 apps, 1 category".
+    var selectionSummary: String {
+        let apps = selection.applicationTokens.count
+        let cats = selection.categoryTokens.count
+        guard apps + cats > 0 else { return "None" }
+        var parts: [String] = []
+        if apps > 0 { parts.append("\(apps) app\(apps == 1 ? "" : "s")") }
+        if cats > 0 { parts.append("\(cats) categor\(cats == 1 ? "y" : "ies")") }
+        return parts.joined(separator: ", ")
+    }
+
+    func requestAuthorization() async {
+        _ = await ScreenTimeController.requestAuthorization()
+        authorized = ScreenTimeController.isAuthorized
+    }
+
+    /// Persists the chosen apps to the App Group and reconciles the shield so the
+    /// new selection takes effect immediately.
+    func persistSelection() {
+        FamilySelectionStore.save(selection)
+        ScreenTimeController.reconcile()
     }
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 import BookrotKit
+import FamilyControls
 
 struct SettingsView: View {
     @State private var vm = SettingsViewModel()
@@ -80,25 +81,36 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    ForEach(vm.appOptions, id: \.self) { app in
-                        Button {
-                            vm.toggleBlockedApp(app)
-                        } label: {
-                            HStack {
-                                Text(app).foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: vm.blockedApps.contains(app) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(vm.blockedApps.contains(app) ? OnboardingTheme.accent : .secondary)
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                    HStack {
+                        Text("Screen Time access")
+                        Spacer()
+                        Text(vm.authStatusText)
+                            .foregroundStyle(vm.authorized ? OnboardingTheme.accent : .secondary)
                     }
+                    if !vm.authorized {
+                        Button("Allow Screen Time access") {
+                            Task { await vm.requestAuthorization() }
+                        }
+                    }
+                    Button {
+                        vm.presentPicker = true
+                    } label: {
+                        HStack {
+                            Text("Choose apps to block").foregroundStyle(.primary)
+                            Spacer()
+                            Text(vm.selectionSummary).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!vm.authorized)
                 } header: {
                     Text("Apps to block")
                 } footer: {
-                    Text("Mock for now. Real blocking turns on once Screen Time access and the Family Controls entitlement are active (M2).")
+                    Text("Pick the apps to lock until you've read enough to earn time. Your choice is private — bookrot only receives opaque tokens, never your app list.")
                 }
+                .familyActivityPicker(isPresented: $vm.presentPicker, selection: $vm.selection)
+                .onChange(of: vm.selection) { vm.persistSelection() }
 
                 Section {
                     Toggle("Reset balance at midnight", isOn: $vm.resetAtMidnight)

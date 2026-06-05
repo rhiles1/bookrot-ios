@@ -1,5 +1,6 @@
 import SwiftUI
 import BookrotKit
+import FamilyControls
 
 @MainActor
 @Observable
@@ -8,11 +9,17 @@ final class OnboardingViewModel {
     var selectedTier: SubscriptionTier = .yearly
     private(set) var index: Int = 0
 
+    /// Apps the user chooses to lock (real Family Controls selection). Persisted
+    /// to the App Group so the shield loop can act on it.
+    var appSelection: FamilyActivitySelection
+    var presentAppPicker = false
+
     @ObservationIgnored let steps = OnboardingStep.allCases
     @ObservationIgnored private let onComplete: () -> Void
 
     init(onComplete: @escaping () -> Void) {
         self.answers = OnboardingStore.loadAnswers()
+        self.appSelection = FamilySelectionStore.load() ?? FamilyActivitySelection()
         self.onComplete = onComplete
         // Debug: jump to a step via launch arg `-onboardingStartStep N`
         // (Apple maps `-key value` launch args into the UserDefaults arg domain).
@@ -72,6 +79,17 @@ final class OnboardingViewModel {
         OnboardingStore.saveAnswers(answers)
         OnboardingStore.isComplete = true
         onComplete()
+    }
+
+    /// Summary of the chosen apps for the picker step, e.g. "3 apps selected".
+    var appSelectionSummary: String {
+        let n = appSelection.applicationTokens.count + appSelection.categoryTokens.count
+        return n == 0 ? "No apps selected yet" : "\(n) selected"
+    }
+
+    /// Persists the chosen apps to the App Group.
+    func persistAppSelection() {
+        FamilySelectionStore.save(appSelection)
     }
 
     // MARK: Selection helpers
