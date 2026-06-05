@@ -35,13 +35,15 @@ struct WelcomeScreen: View {
             // layout and the width follows the aspect.
             LoopingVideoPlayer(resourceName: "onboarding-welcome")
                 .aspectRatio(500.0 / 1080.0, contentMode: .fit)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Clip/border/shadow must hug the fitted (portrait) video, so they
+                // come before the expanding frame that centers it.
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
+                        .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
                 )
                 .shadow(color: .black.opacity(0.22), radius: 22, y: 12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .appear()
             VStack(spacing: 10) {
                 Text("bookrot")
