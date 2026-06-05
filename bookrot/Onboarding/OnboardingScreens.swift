@@ -28,31 +28,36 @@ struct CountUpText: View {
 
 struct WelcomeScreen: View {
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer(minLength: 8)
+        VStack(spacing: 20) {
+            Spacer(minLength: 4)
+            // Portrait phone-recording trailer (500x1080). Sized large to fill
+            // most of the screen, like a device mockup; the height drives the
+            // layout and the width follows the aspect.
             LoopingVideoPlayer(resourceName: "onboarding-welcome")
-                .aspectRatio(16.0 / 9.0, contentMode: .fit)
-                .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: OnboardingTheme.cornerRadius))
+                .aspectRatio(500.0 / 1080.0, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: OnboardingTheme.cornerRadius)
-                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
                 )
-                .shadow(color: .black.opacity(0.18), radius: 18, y: 10)
+                .shadow(color: .black.opacity(0.22), radius: 22, y: 12)
                 .appear()
-            Text("bookrot")
-                .font(.system(size: 44, design: .serif).weight(.bold))
-                .appear(delay: 0.1)
-            Text("Earn your screen time by reading.\nYour distracting apps stay locked until you read to unlock them.")
-                .font(.title3)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .appear(delay: 0.18)
-            Spacer()
+            VStack(spacing: 10) {
+                Text("bookrot")
+                    .font(.system(size: 40, design: .serif).weight(.bold))
+                    .appear(delay: 0.1)
+                Text("Earn your screen time by reading.\nYour distracting apps stay locked until you read to unlock them.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .appear(delay: 0.18)
+            }
+            Spacer(minLength: 4)
         }
         .frame(maxWidth: .infinity)
-        .padding()
+        .padding(.horizontal)
     }
 }
 
