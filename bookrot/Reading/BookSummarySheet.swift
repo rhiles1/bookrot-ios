@@ -15,7 +15,8 @@ struct BookSummarySheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    BookCover(book: book, width: 130, height: 190, corner: 12)
+                    BookCover(coverImageName: book.coverImageName, title: book.title,
+                              width: 130, height: 190, corner: 12)
                         .padding(.top, 8)
 
                     VStack(spacing: 4) {

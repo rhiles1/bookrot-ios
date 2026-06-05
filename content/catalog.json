@@ -99,6 +99,2334 @@
       "chapterPattern": "(?i)^act\\s+([0-9]+|[ivxlcdm]+)\\b",
       "minChapterWords": 60,
       "summary": "In fair Verona, two noble families are locked in an ancient and bloody feud — until Romeo Montague and Juliet Capulet meet and fall instantly, irrevocably in love. Married in secret and divided by a hatred they never chose, the young lovers stake everything on a desperate plan to be together. Shakespeare's most famous tragedy races from giddy first romance to devastating loss in only a few days, immortalizing the balcony, the secret vows, and the star-crossed lovers whose deaths finally bring their parents' war to an end."
+    },
+    {
+      "slug": "study-scarlet",
+      "title": "A Study in Scarlet",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 244,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "hound",
+      "title": "The Hound of the Baskervilles",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 2852,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sign-four",
+      "title": "The Sign of the Four",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 2097,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "return-sherlock",
+      "title": "The Return of Sherlock Holmes",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 108,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "memoirs-sherlock",
+      "title": "The Memoirs of Sherlock Holmes",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 834,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "valley-fear",
+      "title": "The Valley of Fear",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 3289,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "his-last-bow",
+      "title": "His Last Bow",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 2343,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "styles",
+      "title": "The Mysterious Affair at Styles",
+      "author": "Agatha Christie",
+      "type": "gutenberg",
+      "gutenbergId": 863,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "secret-adversary",
+      "title": "The Secret Adversary",
+      "author": "Agatha Christie",
+      "type": "gutenberg",
+      "gutenbergId": 1155,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "moonstone",
+      "title": "The Moonstone",
+      "author": "Wilkie Collins",
+      "type": "gutenberg",
+      "gutenbergId": 155,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "woman-white",
+      "title": "The Woman in White",
+      "author": "Wilkie Collins",
+      "type": "gutenberg",
+      "gutenbergId": 583,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "phantom",
+      "title": "The Phantom of the Opera",
+      "author": "Gaston Leroux",
+      "type": "gutenberg",
+      "gutenbergId": 175,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "yellow-room",
+      "title": "The Mystery of the Yellow Room",
+      "author": "Gaston Leroux",
+      "type": "gutenberg",
+      "gutenbergId": 1685,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "father-brown",
+      "title": "The Innocence of Father Brown",
+      "author": "G. K. Chesterton",
+      "type": "gutenberg",
+      "gutenbergId": 204,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "wisdom-father-brown",
+      "title": "The Wisdom of Father Brown",
+      "author": "G. K. Chesterton",
+      "type": "gutenberg",
+      "gutenbergId": 223,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "man-thursday",
+      "title": "The Man Who Was Thursday",
+      "author": "G. K. Chesterton",
+      "type": "gutenberg",
+      "gutenbergId": 1695,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "leavenworth",
+      "title": "The Leavenworth Case",
+      "author": "Anna Katharine Green",
+      "type": "gutenberg",
+      "gutenbergId": 4047,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "circular-staircase",
+      "title": "The Circular Staircase",
+      "author": "Mary Roberts Rinehart",
+      "type": "gutenberg",
+      "gutenbergId": 434,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "lady-audley",
+      "title": "Lady Audley's Secret",
+      "author": "Mary Elizabeth Braddon",
+      "type": "gutenberg",
+      "gutenbergId": 8954,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "thirty-nine-steps",
+      "title": "The Thirty-Nine Steps",
+      "author": "John Buchan",
+      "type": "gutenberg",
+      "gutenbergId": 558,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "greenmantle",
+      "title": "Greenmantle",
+      "author": "John Buchan",
+      "type": "gutenberg",
+      "gutenbergId": 559,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "raffles",
+      "title": "Raffles: The Amateur Cracksman",
+      "author": "E. W. Hornung",
+      "type": "gutenberg",
+      "gutenbergId": 706,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "arsene-lupin",
+      "title": "Arsène Lupin, Gentleman-Burglar",
+      "author": "Maurice Leblanc",
+      "type": "gutenberg",
+      "gutenbergId": 6133,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "four-just-men",
+      "title": "The Four Just Men",
+      "author": "Edgar Wallace",
+      "type": "gutenberg",
+      "gutenbergId": 11923,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "trents-last-case",
+      "title": "Trent's Last Case",
+      "author": "E. C. Bentley",
+      "type": "gutenberg",
+      "gutenbergId": 13554,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "red-thumb-mark",
+      "title": "The Red Thumb Mark",
+      "author": "R. Austin Freeman",
+      "type": "gutenberg",
+      "gutenbergId": 11128,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "max-carrados",
+      "title": "Max Carrados",
+      "author": "Ernest Bramah",
+      "type": "gutenberg",
+      "gutenbergId": 47137,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "uncle-silas",
+      "title": "Uncle Silas",
+      "author": "J. Sheridan Le Fanu",
+      "type": "gutenberg",
+      "gutenbergId": 14851,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "dead-secret",
+      "title": "The Dead Secret",
+      "author": "Wilkie Collins",
+      "type": "gutenberg",
+      "gutenbergId": 1587,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "treasure",
+      "title": "Treasure Island",
+      "author": "Robert Louis Stevenson",
+      "type": "gutenberg",
+      "gutenbergId": 120,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "kidnapped",
+      "title": "Kidnapped",
+      "author": "Robert Louis Stevenson",
+      "type": "gutenberg",
+      "gutenbergId": 421,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "black-arrow",
+      "title": "The Black Arrow",
+      "author": "Robert Louis Stevenson",
+      "type": "gutenberg",
+      "gutenbergId": 848,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "monte-cristo",
+      "title": "The Count of Monte Cristo",
+      "author": "Alexandre Dumas",
+      "type": "gutenberg",
+      "gutenbergId": 1184,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "musketeers",
+      "title": "The Three Musketeers",
+      "author": "Alexandre Dumas",
+      "type": "gutenberg",
+      "gutenbergId": 1257,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "crusoe",
+      "title": "Robinson Crusoe",
+      "author": "Daniel Defoe",
+      "type": "gutenberg",
+      "gutenbergId": 521,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "80-days",
+      "title": "Around the World in Eighty Days",
+      "author": "Jules Verne",
+      "type": "gutenberg",
+      "gutenbergId": 103,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mysterious-island",
+      "title": "The Mysterious Island",
+      "author": "Jules Verne",
+      "type": "gutenberg",
+      "gutenbergId": 1268,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "five-weeks",
+      "title": "Five Weeks in a Balloon",
+      "author": "Jules Verne",
+      "type": "gutenberg",
+      "gutenbergId": 3526,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "call-wild",
+      "title": "The Call of the Wild",
+      "author": "Jack London",
+      "type": "gutenberg",
+      "gutenbergId": 215,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "white-fang",
+      "title": "White Fang",
+      "author": "Jack London",
+      "type": "gutenberg",
+      "gutenbergId": 910,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sea-wolf",
+      "title": "The Sea-Wolf",
+      "author": "Jack London",
+      "type": "gutenberg",
+      "gutenbergId": 1074,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "tarzan",
+      "title": "Tarzan of the Apes",
+      "author": "Edgar Rice Burroughs",
+      "type": "gutenberg",
+      "gutenbergId": 78,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "return-tarzan",
+      "title": "The Return of Tarzan",
+      "author": "Edgar Rice Burroughs",
+      "type": "gutenberg",
+      "gutenbergId": 81,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mohicans",
+      "title": "The Last of the Mohicans",
+      "author": "James Fenimore Cooper",
+      "type": "gutenberg",
+      "gutenbergId": 940,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "solomon",
+      "title": "King Solomon's Mines",
+      "author": "H. Rider Haggard",
+      "type": "gutenberg",
+      "gutenbergId": 2166,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "allan-quatermain",
+      "title": "Allan Quatermain",
+      "author": "H. Rider Haggard",
+      "type": "gutenberg",
+      "gutenbergId": 711,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "she",
+      "title": "She: A History of Adventure",
+      "author": "H. Rider Haggard",
+      "type": "gutenberg",
+      "gutenbergId": 3155,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "scarlet-pimpernel",
+      "title": "The Scarlet Pimpernel",
+      "author": "Baroness Orczy",
+      "type": "gutenberg",
+      "gutenbergId": 60,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "prisoner-zenda",
+      "title": "The Prisoner of Zenda",
+      "author": "Anthony Hope",
+      "type": "gutenberg",
+      "gutenbergId": 95,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "ivanhoe",
+      "title": "Ivanhoe",
+      "author": "Walter Scott",
+      "type": "gutenberg",
+      "gutenbergId": 82,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "rob-roy",
+      "title": "Rob Roy",
+      "author": "Walter Scott",
+      "type": "gutenberg",
+      "gutenbergId": 7025,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "swiss-family",
+      "title": "The Swiss Family Robinson",
+      "author": "Johann David Wyss",
+      "type": "gutenberg",
+      "gutenbergId": 11707,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "coral-island",
+      "title": "The Coral Island",
+      "author": "R. M. Ballantyne",
+      "type": "gutenberg",
+      "gutenbergId": 646,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "typee",
+      "title": "Typee",
+      "author": "Herman Melville",
+      "type": "gutenberg",
+      "gutenbergId": 1900,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "captains-courageous",
+      "title": "Captains Courageous",
+      "author": "Rudyard Kipling",
+      "type": "gutenberg",
+      "gutenbergId": 2186,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "robin-hood",
+      "title": "The Merry Adventures of Robin Hood",
+      "author": "Howard Pyle",
+      "type": "gutenberg",
+      "gutenbergId": 964,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "last-days-pompeii",
+      "title": "The Last Days of Pompeii",
+      "author": "Edward Bulwer-Lytton",
+      "type": "gutenberg",
+      "gutenbergId": 1660,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "two-years",
+      "title": "Two Years Before the Mast",
+      "author": "Richard Henry Dana Jr.",
+      "type": "gutenberg",
+      "gutenbergId": 2055,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "westward-ho",
+      "title": "Westward Ho!",
+      "author": "Charles Kingsley",
+      "type": "gutenberg",
+      "gutenbergId": 2393,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "lorna-doone",
+      "title": "Lorna Doone",
+      "author": "R. D. Blackmore",
+      "type": "gutenberg",
+      "gutenbergId": 7305,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "hans-brinker",
+      "title": "Hans Brinker, or The Silver Skates",
+      "author": "Mary Mapes Dodge",
+      "type": "gutenberg",
+      "gutenbergId": 764,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "time-machine",
+      "title": "The Time Machine",
+      "author": "H. G. Wells",
+      "type": "gutenberg",
+      "gutenbergId": 35,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "war-worlds",
+      "title": "The War of the Worlds",
+      "author": "H. G. Wells",
+      "type": "gutenberg",
+      "gutenbergId": 36,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "invisible-man",
+      "title": "The Invisible Man",
+      "author": "H. G. Wells",
+      "type": "gutenberg",
+      "gutenbergId": 5230,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "moreau",
+      "title": "The Island of Doctor Moreau",
+      "author": "H. G. Wells",
+      "type": "gutenberg",
+      "gutenbergId": 159,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "first-men-moon",
+      "title": "The First Men in the Moon",
+      "author": "H. G. Wells",
+      "type": "gutenberg",
+      "gutenbergId": 1013,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "princess-mars",
+      "title": "A Princess of Mars",
+      "author": "Edgar Rice Burroughs",
+      "type": "gutenberg",
+      "gutenbergId": 62,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "gods-of-mars",
+      "title": "The Gods of Mars",
+      "author": "Edgar Rice Burroughs",
+      "type": "gutenberg",
+      "gutenbergId": 64,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "warlord-mars",
+      "title": "The Warlord of Mars",
+      "author": "Edgar Rice Burroughs",
+      "type": "gutenberg",
+      "gutenbergId": 68,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "at-earths-core",
+      "title": "At the Earth's Core",
+      "author": "Edgar Rice Burroughs",
+      "type": "gutenberg",
+      "gutenbergId": 545,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "center-earth",
+      "title": "Journey to the Center of the Earth",
+      "author": "Jules Verne",
+      "type": "gutenberg",
+      "gutenbergId": 18857,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "from-earth-moon",
+      "title": "From the Earth to the Moon",
+      "author": "Jules Verne",
+      "type": "gutenberg",
+      "gutenbergId": 83,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "flatland",
+      "title": "Flatland",
+      "author": "Edwin A. Abbott",
+      "type": "gutenberg",
+      "gutenbergId": 201,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "gulliver",
+      "title": "Gulliver's Travels",
+      "author": "Jonathan Swift",
+      "type": "gutenberg",
+      "gutenbergId": 829,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "erewhon",
+      "title": "Erewhon",
+      "author": "Samuel Butler",
+      "type": "gutenberg",
+      "gutenbergId": 1906,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "lost-world",
+      "title": "The Lost World",
+      "author": "Arthur Conan Doyle",
+      "type": "gutenberg",
+      "gutenbergId": 139,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "looking-backward",
+      "title": "Looking Backward: 2000-1887",
+      "author": "Edward Bellamy",
+      "type": "gutenberg",
+      "gutenbergId": 624,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "herland",
+      "title": "Herland",
+      "author": "Charlotte Perkins Gilman",
+      "type": "gutenberg",
+      "gutenbergId": 32,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "alice-wonderland",
+      "title": "Alice's Adventures in Wonderland",
+      "author": "Lewis Carroll",
+      "type": "gutenberg",
+      "gutenbergId": 11,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "looking-glass",
+      "title": "Through the Looking-Glass",
+      "author": "Lewis Carroll",
+      "type": "gutenberg",
+      "gutenbergId": 12,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "peter-pan",
+      "title": "Peter Pan (Peter and Wendy)",
+      "author": "J. M. Barrie",
+      "type": "gutenberg",
+      "gutenbergId": 16,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "phantastes",
+      "title": "Phantastes",
+      "author": "George MacDonald",
+      "type": "gutenberg",
+      "gutenbergId": 325,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "princess-goblin",
+      "title": "The Princess and the Goblin",
+      "author": "George MacDonald",
+      "type": "gutenberg",
+      "gutenbergId": 708,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "wood-beyond",
+      "title": "The Wood Beyond the World",
+      "author": "William Morris",
+      "type": "gutenberg",
+      "gutenbergId": 3055,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "night-land",
+      "title": "The Night Land",
+      "author": "William Hope Hodgson",
+      "type": "gutenberg",
+      "gutenbergId": 10662,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "worm-ouroboros",
+      "title": "The Worm Ouroboros",
+      "author": "E. R. Eddison",
+      "type": "gutenberg",
+      "gutenbergId": 50587,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "food-of-gods",
+      "title": "The Food of the Gods",
+      "author": "H. G. Wells",
+      "type": "gutenberg",
+      "gutenbergId": 11696,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sleeper-awakes",
+      "title": "The Sleeper Awakes",
+      "author": "H. G. Wells",
+      "type": "gutenberg",
+      "gutenbergId": 12163,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "ralph-124",
+      "title": "Ralph 124C 41+",
+      "author": "Hugo Gernsback",
+      "type": "gutenberg",
+      "gutenbergId": 61691,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "dracula",
+      "title": "Dracula",
+      "author": "Bram Stoker",
+      "type": "gutenberg",
+      "gutenbergId": 345,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "dorian",
+      "title": "The Picture of Dorian Gray",
+      "author": "Oscar Wilde",
+      "type": "gutenberg",
+      "gutenbergId": 174,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "otranto",
+      "title": "The Castle of Otranto",
+      "author": "Horace Walpole",
+      "type": "gutenberg",
+      "gutenbergId": 696,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "carmilla",
+      "title": "Carmilla",
+      "author": "J. Sheridan Le Fanu",
+      "type": "gutenberg",
+      "gutenbergId": 10007,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "turn-screw",
+      "title": "The Turn of the Screw",
+      "author": "Henry James",
+      "type": "gutenberg",
+      "gutenbergId": 209,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sleepy-hollow",
+      "title": "The Legend of Sleepy Hollow",
+      "author": "Washington Irving",
+      "type": "gutenberg",
+      "gutenbergId": 41,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "yellow-wallpaper",
+      "title": "The Yellow Wallpaper",
+      "author": "Charlotte Perkins Gilman",
+      "type": "gutenberg",
+      "gutenbergId": 1952,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mysteries-udolpho",
+      "title": "The Mysteries of Udolpho",
+      "author": "Ann Radcliffe",
+      "type": "gutenberg",
+      "gutenbergId": 3268,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "monk",
+      "title": "The Monk",
+      "author": "Matthew Lewis",
+      "type": "gutenberg",
+      "gutenbergId": 601,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "melmoth",
+      "title": "Melmoth the Wanderer",
+      "author": "Charles Maturin",
+      "type": "gutenberg",
+      "gutenbergId": 41981,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "great-god-pan",
+      "title": "The Great God Pan",
+      "author": "Arthur Machen",
+      "type": "gutenberg",
+      "gutenbergId": 389,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "house-borderland",
+      "title": "The House on the Borderland",
+      "author": "William Hope Hodgson",
+      "type": "gutenberg",
+      "gutenbergId": 10002,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "king-in-yellow",
+      "title": "The King in Yellow",
+      "author": "Robert W. Chambers",
+      "type": "gutenberg",
+      "gutenbergId": 8492,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "ghost-stories-antiquary",
+      "title": "Ghost Stories of an Antiquary",
+      "author": "M. R. James",
+      "type": "gutenberg",
+      "gutenbergId": 8486,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "vathek",
+      "title": "Vathek",
+      "author": "William Beckford",
+      "type": "gutenberg",
+      "gutenbergId": 4061,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "lair-white-worm",
+      "title": "The Lair of the White Worm",
+      "author": "Bram Stoker",
+      "type": "gutenberg",
+      "gutenbergId": 1188,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "jewel-seven-stars",
+      "title": "The Jewel of Seven Stars",
+      "author": "Bram Stoker",
+      "type": "gutenberg",
+      "gutenbergId": 3781,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "wieland",
+      "title": "Wieland; or, The Transformation",
+      "author": "Charles Brockden Brown",
+      "type": "gutenberg",
+      "gutenbergId": 792,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "justified-sinner",
+      "title": "Confessions of a Justified Sinner",
+      "author": "James Hogg",
+      "type": "gutenberg",
+      "gutenbergId": 2276,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "the-beetle",
+      "title": "The Beetle",
+      "author": "Richard Marsh",
+      "type": "gutenberg",
+      "gutenbergId": 5165,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "in-glass-darkly",
+      "title": "In a Glass Darkly",
+      "author": "J. Sheridan Le Fanu",
+      "type": "gutenberg",
+      "gutenbergId": 30715,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "frankenstein-1831",
+      "title": "The Last Man",
+      "author": "Mary Shelley",
+      "type": "gutenberg",
+      "gutenbergId": 18247,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "varney",
+      "title": "Varney the Vampire",
+      "author": "James Malcolm Rymer",
+      "type": "gutenberg",
+      "gutenbergId": 14833,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "two-cities",
+      "title": "A Tale of Two Cities",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 98,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "great-expectations",
+      "title": "Great Expectations",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 1400,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "christmas-carol",
+      "title": "A Christmas Carol",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 46,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "oliver",
+      "title": "Oliver Twist",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 730,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "copperfield",
+      "title": "David Copperfield",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 766,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "bleak-house",
+      "title": "Bleak House",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 1023,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "hard-times",
+      "title": "Hard Times",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 786,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "pickwick",
+      "title": "The Pickwick Papers",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 580,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "nicholas-nickleby",
+      "title": "Nicholas Nickleby",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 967,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "little-dorrit",
+      "title": "Little Dorrit",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 963,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "our-mutual-friend",
+      "title": "Our Mutual Friend",
+      "author": "Charles Dickens",
+      "type": "gutenberg",
+      "gutenbergId": 883,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "huck-finn",
+      "title": "Adventures of Huckleberry Finn",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 76,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "tom-sawyer",
+      "title": "The Adventures of Tom Sawyer",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 74,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "connecticut-yankee",
+      "title": "A Connecticut Yankee in King Arthur's Court",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 86,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "prince-pauper",
+      "title": "The Prince and the Pauper",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 1837,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "puddnhead",
+      "title": "Pudd'nhead Wilson",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 102,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "crime-punishment",
+      "title": "Crime and Punishment",
+      "author": "Fyodor Dostoevsky",
+      "type": "gutenberg",
+      "gutenbergId": 2554,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "karamazov",
+      "title": "The Brothers Karamazov",
+      "author": "Fyodor Dostoevsky",
+      "type": "gutenberg",
+      "gutenbergId": 28054,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "idiot",
+      "title": "The Idiot",
+      "author": "Fyodor Dostoevsky",
+      "type": "gutenberg",
+      "gutenbergId": 2638,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "notes-underground",
+      "title": "Notes from the Underground",
+      "author": "Fyodor Dostoevsky",
+      "type": "gutenberg",
+      "gutenbergId": 600,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "demons",
+      "title": "The Possessed (The Devils)",
+      "author": "Fyodor Dostoevsky",
+      "type": "gutenberg",
+      "gutenbergId": 8117,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "war-peace",
+      "title": "War and Peace",
+      "author": "Leo Tolstoy",
+      "type": "gutenberg",
+      "gutenbergId": 2600,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "anna-k",
+      "title": "Anna Karenina",
+      "author": "Leo Tolstoy",
+      "type": "gutenberg",
+      "gutenbergId": 1399,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "fathers-sons",
+      "title": "Fathers and Sons",
+      "author": "Ivan Turgenev",
+      "type": "gutenberg",
+      "gutenbergId": 30723,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "dead-souls",
+      "title": "Dead Souls",
+      "author": "Nikolai Gogol",
+      "type": "gutenberg",
+      "gutenbergId": 1081,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "les-mis",
+      "title": "Les Misérables",
+      "author": "Victor Hugo",
+      "type": "gutenberg",
+      "gutenbergId": 135,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "quixote",
+      "title": "Don Quixote",
+      "author": "Miguel de Cervantes",
+      "type": "gutenberg",
+      "gutenbergId": 996,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "heart-darkness",
+      "title": "Heart of Darkness",
+      "author": "Joseph Conrad",
+      "type": "gutenberg",
+      "gutenbergId": 219,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "lord-jim",
+      "title": "Lord Jim",
+      "author": "Joseph Conrad",
+      "type": "gutenberg",
+      "gutenbergId": 5658,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "red-badge",
+      "title": "The Red Badge of Courage",
+      "author": "Stephen Crane",
+      "type": "gutenberg",
+      "gutenbergId": 73,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "scarlet-letter",
+      "title": "The Scarlet Letter",
+      "author": "Nathaniel Hawthorne",
+      "type": "gutenberg",
+      "gutenbergId": 25344,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "seven-gables",
+      "title": "The House of the Seven Gables",
+      "author": "Nathaniel Hawthorne",
+      "type": "gutenberg",
+      "gutenbergId": 77,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "portrait-lady",
+      "title": "The Portrait of a Lady",
+      "author": "Henry James",
+      "type": "gutenberg",
+      "gutenbergId": 2833,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sister-carrie",
+      "title": "Sister Carrie",
+      "author": "Theodore Dreiser",
+      "type": "gutenberg",
+      "gutenbergId": 233,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "my-antonia",
+      "title": "My Ántonia",
+      "author": "Willa Cather",
+      "type": "gutenberg",
+      "gutenbergId": 242,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "o-pioneers",
+      "title": "O Pioneers!",
+      "author": "Willa Cather",
+      "type": "gutenberg",
+      "gutenbergId": 24,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "main-street",
+      "title": "Main Street",
+      "author": "Sinclair Lewis",
+      "type": "gutenberg",
+      "gutenbergId": 543,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "jude-obscure",
+      "title": "Jude the Obscure",
+      "author": "Thomas Hardy",
+      "type": "gutenberg",
+      "gutenbergId": 153,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "tess",
+      "title": "Tess of the d'Urbervilles",
+      "author": "Thomas Hardy",
+      "type": "gutenberg",
+      "gutenbergId": 110,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mayor-casterbridge",
+      "title": "The Mayor of Casterbridge",
+      "author": "Thomas Hardy",
+      "type": "gutenberg",
+      "gutenbergId": 143,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "far-from-madding",
+      "title": "Far from the Madding Crowd",
+      "author": "Thomas Hardy",
+      "type": "gutenberg",
+      "gutenbergId": 107,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "silas-marner",
+      "title": "Silas Marner",
+      "author": "George Eliot",
+      "type": "gutenberg",
+      "gutenbergId": 550,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "vanity-fair",
+      "title": "Vanity Fair",
+      "author": "William Makepeace Thackeray",
+      "type": "gutenberg",
+      "gutenbergId": 599,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "portrait-artist",
+      "title": "A Portrait of the Artist as a Young Man",
+      "author": "James Joyce",
+      "type": "gutenberg",
+      "gutenbergId": 4217,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "dubliners",
+      "title": "Dubliners",
+      "author": "James Joyce",
+      "type": "gutenberg",
+      "gutenbergId": 2814,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sense",
+      "title": "Sense and Sensibility",
+      "author": "Jane Austen",
+      "type": "gutenberg",
+      "gutenbergId": 161,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "emma",
+      "title": "Emma",
+      "author": "Jane Austen",
+      "type": "gutenberg",
+      "gutenbergId": 158,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "persuasion",
+      "title": "Persuasion",
+      "author": "Jane Austen",
+      "type": "gutenberg",
+      "gutenbergId": 105,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mansfield-park",
+      "title": "Mansfield Park",
+      "author": "Jane Austen",
+      "type": "gutenberg",
+      "gutenbergId": 141,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "northanger",
+      "title": "Northanger Abbey",
+      "author": "Jane Austen",
+      "type": "gutenberg",
+      "gutenbergId": 121,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "lady-susan",
+      "title": "Lady Susan",
+      "author": "Jane Austen",
+      "type": "gutenberg",
+      "gutenbergId": 946,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "jane-eyre",
+      "title": "Jane Eyre",
+      "author": "Charlotte Brontë",
+      "type": "gutenberg",
+      "gutenbergId": 1260,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "villette",
+      "title": "Villette",
+      "author": "Charlotte Brontë",
+      "type": "gutenberg",
+      "gutenbergId": 9182,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "the-professor",
+      "title": "The Professor",
+      "author": "Charlotte Brontë",
+      "type": "gutenberg",
+      "gutenbergId": 1028,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "wuthering",
+      "title": "Wuthering Heights",
+      "author": "Emily Brontë",
+      "type": "gutenberg",
+      "gutenbergId": 768,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "agnes-grey",
+      "title": "Agnes Grey",
+      "author": "Anne Brontë",
+      "type": "gutenberg",
+      "gutenbergId": 767,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "tenant-wildfell",
+      "title": "The Tenant of Wildfell Hall",
+      "author": "Anne Brontë",
+      "type": "gutenberg",
+      "gutenbergId": 969,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "middlemarch",
+      "title": "Middlemarch",
+      "author": "George Eliot",
+      "type": "gutenberg",
+      "gutenbergId": 145,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mill-floss",
+      "title": "The Mill on the Floss",
+      "author": "George Eliot",
+      "type": "gutenberg",
+      "gutenbergId": 6688,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "daniel-deronda",
+      "title": "Daniel Deronda",
+      "author": "George Eliot",
+      "type": "gutenberg",
+      "gutenbergId": 7469,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "cranford",
+      "title": "Cranford",
+      "author": "Elizabeth Gaskell",
+      "type": "gutenberg",
+      "gutenbergId": 394,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "north-south",
+      "title": "North and South",
+      "author": "Elizabeth Gaskell",
+      "type": "gutenberg",
+      "gutenbergId": 4276,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "little-women",
+      "title": "Little Women",
+      "author": "Louisa May Alcott",
+      "type": "gutenberg",
+      "gutenbergId": 514,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "anne-green-gables",
+      "title": "Anne of Green Gables",
+      "author": "L. M. Montgomery",
+      "type": "gutenberg",
+      "gutenbergId": 45,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "little-princess",
+      "title": "A Little Princess",
+      "author": "Frances Hodgson Burnett",
+      "type": "gutenberg",
+      "gutenbergId": 146,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "secret-garden",
+      "title": "The Secret Garden",
+      "author": "Frances Hodgson Burnett",
+      "type": "gutenberg",
+      "gutenbergId": 113,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "innocence",
+      "title": "The Age of Innocence",
+      "author": "Edith Wharton",
+      "type": "gutenberg",
+      "gutenbergId": 541,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mirth",
+      "title": "The House of Mirth",
+      "author": "Edith Wharton",
+      "type": "gutenberg",
+      "gutenbergId": 284,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "daisy-miller",
+      "title": "Daisy Miller",
+      "author": "Henry James",
+      "type": "gutenberg",
+      "gutenbergId": 208,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "bovary",
+      "title": "Madame Bovary",
+      "author": "Gustave Flaubert",
+      "type": "gutenberg",
+      "gutenbergId": 2413,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "pere-goriot",
+      "title": "Father Goriot",
+      "author": "Honoré de Balzac",
+      "type": "gutenberg",
+      "gutenbergId": 1237,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "cousin-bette",
+      "title": "Cousin Bette",
+      "author": "Honoré de Balzac",
+      "type": "gutenberg",
+      "gutenbergId": 1749,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "red-and-black",
+      "title": "The Red and the Black",
+      "author": "Stendhal",
+      "type": "gutenberg",
+      "gutenbergId": 44747,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "awakening",
+      "title": "The Awakening",
+      "author": "Kate Chopin",
+      "type": "gutenberg",
+      "gutenbergId": 160,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "art-war",
+      "title": "The Art of War",
+      "author": "Sun Tzu",
+      "type": "gutenberg",
+      "gutenbergId": 132,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "prince",
+      "title": "The Prince",
+      "author": "Niccolò Machiavelli",
+      "type": "gutenberg",
+      "gutenbergId": 1232,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "republic",
+      "title": "The Republic",
+      "author": "Plato",
+      "type": "gutenberg",
+      "gutenbergId": 1497,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "apology",
+      "title": "Apology",
+      "author": "Plato",
+      "type": "gutenberg",
+      "gutenbergId": 1656,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "symposium",
+      "title": "Symposium",
+      "author": "Plato",
+      "type": "gutenberg",
+      "gutenbergId": 1600,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "nicomachean",
+      "title": "The Nicomachean Ethics",
+      "author": "Aristotle",
+      "type": "gutenberg",
+      "gutenbergId": 8438,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "politics-aristotle",
+      "title": "Politics",
+      "author": "Aristotle",
+      "type": "gutenberg",
+      "gutenbergId": 6762,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "tao",
+      "title": "Tao Te Ching",
+      "author": "Lao Tzu",
+      "type": "gutenberg",
+      "gutenbergId": 216,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "analects",
+      "title": "The Analects of Confucius",
+      "author": "Confucius",
+      "type": "gutenberg",
+      "gutenbergId": 3330,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "bhagavad-gita",
+      "title": "The Bhagavad Gita",
+      "author": "Vyasa (trad.)",
+      "type": "gutenberg",
+      "gutenbergId": 2388,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "enchiridion",
+      "title": "The Enchiridion",
+      "author": "Epictetus",
+      "type": "gutenberg",
+      "gutenbergId": 45109,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "confessions-augustine",
+      "title": "The Confessions of St. Augustine",
+      "author": "Augustine",
+      "type": "gutenberg",
+      "gutenbergId": 3296,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "leviathan",
+      "title": "Leviathan",
+      "author": "Thomas Hobbes",
+      "type": "gutenberg",
+      "gutenbergId": 3207,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "discourse-method",
+      "title": "A Discourse on Method",
+      "author": "René Descartes",
+      "type": "gutenberg",
+      "gutenbergId": 59,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "ethics-spinoza",
+      "title": "The Ethics",
+      "author": "Baruch Spinoza",
+      "type": "gutenberg",
+      "gutenbergId": 3800,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "human-understanding",
+      "title": "An Enquiry Concerning Human Understanding",
+      "author": "David Hume",
+      "type": "gutenberg",
+      "gutenbergId": 9662,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "critique-pure",
+      "title": "The Critique of Pure Reason",
+      "author": "Immanuel Kant",
+      "type": "gutenberg",
+      "gutenbergId": 4280,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "social-contract",
+      "title": "The Social Contract",
+      "author": "Jean-Jacques Rousseau",
+      "type": "gutenberg",
+      "gutenbergId": 46333,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "essays-montaigne",
+      "title": "Essays of Montaigne",
+      "author": "Michel de Montaigne",
+      "type": "gutenberg",
+      "gutenbergId": 3600,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "beyond-good",
+      "title": "Beyond Good and Evil",
+      "author": "Friedrich Nietzsche",
+      "type": "gutenberg",
+      "gutenbergId": 4363,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "zarathustra",
+      "title": "Thus Spoke Zarathustra",
+      "author": "Friedrich Nietzsche",
+      "type": "gutenberg",
+      "gutenbergId": 1998,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "genealogy-morals",
+      "title": "The Genealogy of Morals",
+      "author": "Friedrich Nietzsche",
+      "type": "gutenberg",
+      "gutenbergId": 52319,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "walden",
+      "title": "Walden",
+      "author": "Henry David Thoreau",
+      "type": "gutenberg",
+      "gutenbergId": 205,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "civil-disobedience",
+      "title": "Civil Disobedience",
+      "author": "Henry David Thoreau",
+      "type": "gutenberg",
+      "gutenbergId": 71,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "essays-emerson",
+      "title": "Essays: First Series",
+      "author": "Ralph Waldo Emerson",
+      "type": "gutenberg",
+      "gutenbergId": 16643,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "on-liberty",
+      "title": "On Liberty",
+      "author": "John Stuart Mill",
+      "type": "gutenberg",
+      "gutenbergId": 34901,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "utilitarianism",
+      "title": "Utilitarianism",
+      "author": "John Stuart Mill",
+      "type": "gutenberg",
+      "gutenbergId": 11224,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "subjection-women",
+      "title": "The Subjection of Women",
+      "author": "John Stuart Mill",
+      "type": "gutenberg",
+      "gutenbergId": 27083,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "democracy-america",
+      "title": "Democracy in America",
+      "author": "Alexis de Tocqueville",
+      "type": "gutenberg",
+      "gutenbergId": 815,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "manifesto",
+      "title": "The Communist Manifesto",
+      "author": "Marx & Engels",
+      "type": "gutenberg",
+      "gutenbergId": 61,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "origin",
+      "title": "On the Origin of Species",
+      "author": "Charles Darwin",
+      "type": "gutenberg",
+      "gutenbergId": 1228,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "common-sense",
+      "title": "Common Sense",
+      "author": "Thomas Paine",
+      "type": "gutenberg",
+      "gutenbergId": 147,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "wealth-nations",
+      "title": "The Wealth of Nations",
+      "author": "Adam Smith",
+      "type": "gutenberg",
+      "gutenbergId": 3300,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "pragmatism",
+      "title": "Pragmatism",
+      "author": "William James",
+      "type": "gutenberg",
+      "gutenbergId": 5116,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "varieties-religious",
+      "title": "The Varieties of Religious Experience",
+      "author": "William James",
+      "type": "gutenberg",
+      "gutenbergId": 621,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "aesop",
+      "title": "Aesop's Fables",
+      "author": "Aesop",
+      "type": "gutenberg",
+      "gutenbergId": 11339,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "grimm",
+      "title": "Grimm's Fairy Tales",
+      "author": "Brothers Grimm",
+      "type": "gutenberg",
+      "gutenbergId": 2591,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "andersen",
+      "title": "Andersen's Fairy Tales",
+      "author": "Hans Christian Andersen",
+      "type": "gutenberg",
+      "gutenbergId": 1597,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "arabian",
+      "title": "The Arabian Nights",
+      "author": "Andrew Lang (ed.)",
+      "type": "gutenberg",
+      "gutenbergId": 3435,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "bulfinch",
+      "title": "Bulfinch's Mythology: The Age of Fable",
+      "author": "Thomas Bulfinch",
+      "type": "gutenberg",
+      "gutenbergId": 4928,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "iliad",
+      "title": "The Iliad",
+      "author": "Homer",
+      "type": "gutenberg",
+      "gutenbergId": 6130,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "odyssey",
+      "title": "The Odyssey",
+      "author": "Homer",
+      "type": "gutenberg",
+      "gutenbergId": 1727,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "aeneid",
+      "title": "The Aeneid",
+      "author": "Virgil",
+      "type": "gutenberg",
+      "gutenbergId": 228,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "metamorphoses",
+      "title": "Metamorphoses",
+      "author": "Ovid",
+      "type": "gutenberg",
+      "gutenbergId": 26073,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "beowulf",
+      "title": "Beowulf",
+      "author": "Anonymous",
+      "type": "gutenberg",
+      "gutenbergId": 16328,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "canterbury",
+      "title": "The Canterbury Tales",
+      "author": "Geoffrey Chaucer",
+      "type": "gutenberg",
+      "gutenbergId": 2383,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "morte-darthur",
+      "title": "Le Morte d'Arthur, Vol. I",
+      "author": "Thomas Malory",
+      "type": "gutenberg",
+      "gutenbergId": 1251,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "mabinogion",
+      "title": "The Mabinogion",
+      "author": "Anonymous",
+      "type": "gutenberg",
+      "gutenbergId": 5160,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "kalevala",
+      "title": "The Kalevala",
+      "author": "Elias Lönnrot",
+      "type": "gutenberg",
+      "gutenbergId": 5186,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "younger-edda",
+      "title": "The Younger Edda",
+      "author": "Snorri Sturluson",
+      "type": "gutenberg",
+      "gutenbergId": 18947,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "blue-fairy",
+      "title": "The Blue Fairy Book",
+      "author": "Andrew Lang",
+      "type": "gutenberg",
+      "gutenbergId": 503,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "red-fairy",
+      "title": "The Red Fairy Book",
+      "author": "Andrew Lang",
+      "type": "gutenberg",
+      "gutenbergId": 540,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "just-so",
+      "title": "Just So Stories",
+      "author": "Rudyard Kipling",
+      "type": "gutenberg",
+      "gutenbergId": 2781,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "jungle-book",
+      "title": "The Jungle Book",
+      "author": "Rudyard Kipling",
+      "type": "gutenberg",
+      "gutenbergId": 236,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "second-jungle",
+      "title": "The Second Jungle Book",
+      "author": "Rudyard Kipling",
+      "type": "gutenberg",
+      "gutenbergId": 1937,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "wonder-book",
+      "title": "A Wonder-Book for Girls and Boys",
+      "author": "Nathaniel Hawthorne",
+      "type": "gutenberg",
+      "gutenbergId": 980,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "pilgrims-progress",
+      "title": "The Pilgrim's Progress",
+      "author": "John Bunyan",
+      "type": "gutenberg",
+      "gutenbergId": 131,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "complete-shakespeare",
+      "title": "The Complete Works of William Shakespeare",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 100,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "hamlet",
+      "title": "Hamlet",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1524,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "macbeth",
+      "title": "Macbeth",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1533,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "othello",
+      "title": "Othello",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1531,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "king-lear",
+      "title": "King Lear",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1532,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "midsummer",
+      "title": "A Midsummer Night's Dream",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1514,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "tempest",
+      "title": "The Tempest",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 23042,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "julius-caesar",
+      "title": "Julius Caesar",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1522,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "merchant",
+      "title": "The Merchant of Venice",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1515,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sonnets",
+      "title": "Shakespeare's Sonnets",
+      "author": "William Shakespeare",
+      "type": "gutenberg",
+      "gutenbergId": 1041,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "earnest",
+      "title": "The Importance of Being Earnest",
+      "author": "Oscar Wilde",
+      "type": "gutenberg",
+      "gutenbergId": 844,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "paradise-lost",
+      "title": "Paradise Lost",
+      "author": "John Milton",
+      "type": "gutenberg",
+      "gutenbergId": 26,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "divine-comedy",
+      "title": "The Divine Comedy",
+      "author": "Dante Alighieri",
+      "type": "gutenberg",
+      "gutenbergId": 8800,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "leaves-grass",
+      "title": "Leaves of Grass",
+      "author": "Walt Whitman",
+      "type": "gutenberg",
+      "gutenbergId": 1322,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "poe",
+      "title": "The Works of Edgar Allan Poe (Tales & Poems)",
+      "author": "Edgar Allan Poe",
+      "type": "gutenberg",
+      "gutenbergId": 2147,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "rubaiyat",
+      "title": "The Rubáiyát of Omar Khayyám",
+      "author": "Edward FitzGerald",
+      "type": "gutenberg",
+      "gutenbergId": 246,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "dickinson",
+      "title": "Poems by Emily Dickinson, Series One",
+      "author": "Emily Dickinson",
+      "type": "gutenberg",
+      "gutenbergId": 12242,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "idylls-king",
+      "title": "Idylls of the King",
+      "author": "Alfred Tennyson",
+      "type": "gutenberg",
+      "gutenbergId": 610,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "spoon-river",
+      "title": "Spoon River Anthology",
+      "author": "Edgar Lee Masters",
+      "type": "gutenberg",
+      "gutenbergId": 1280,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "songs-innocence",
+      "title": "Songs of Innocence and of Experience",
+      "author": "William Blake",
+      "type": "gutenberg",
+      "gutenbergId": 1934,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "faust",
+      "title": "Faust, Part One",
+      "author": "Johann Wolfgang von Goethe",
+      "type": "gutenberg",
+      "gutenbergId": 14591,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "cyrano",
+      "title": "Cyrano de Bergerac",
+      "author": "Edmond Rostand",
+      "type": "gutenberg",
+      "gutenbergId": 1254,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "dolls-house",
+      "title": "A Doll's House",
+      "author": "Henrik Ibsen",
+      "type": "gutenberg",
+      "gutenbergId": 2542,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "hedda",
+      "title": "Hedda Gabler",
+      "author": "Henrik Ibsen",
+      "type": "gutenberg",
+      "gutenbergId": 4093,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "pygmalion",
+      "title": "Pygmalion",
+      "author": "George Bernard Shaw",
+      "type": "gutenberg",
+      "gutenbergId": 3825,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "oedipus",
+      "title": "The Oedipus Trilogy",
+      "author": "Sophocles",
+      "type": "gutenberg",
+      "gutenbergId": 31,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "lysistrata",
+      "title": "Lysistrata",
+      "author": "Aristophanes",
+      "type": "gutenberg",
+      "gutenbergId": 7700,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "douglass",
+      "title": "Narrative of the Life of Frederick Douglass",
+      "author": "Frederick Douglass",
+      "type": "gutenberg",
+      "gutenbergId": 23,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "my-bondage",
+      "title": "My Bondage and My Freedom",
+      "author": "Frederick Douglass",
+      "type": "gutenberg",
+      "gutenbergId": 202,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "souls",
+      "title": "The Souls of Black Folk",
+      "author": "W. E. B. Du Bois",
+      "type": "gutenberg",
+      "gutenbergId": 408,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "franklin",
+      "title": "The Autobiography of Benjamin Franklin",
+      "author": "Benjamin Franklin",
+      "type": "gutenberg",
+      "gutenbergId": 20203,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "twelve-years",
+      "title": "Twelve Years a Slave",
+      "author": "Solomon Northup",
+      "type": "gutenberg",
+      "gutenbergId": 45631,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "incidents-slave-girl",
+      "title": "Incidents in the Life of a Slave Girl",
+      "author": "Harriet Jacobs",
+      "type": "gutenberg",
+      "gutenbergId": 11030,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "up-from-slavery",
+      "title": "Up from Slavery",
+      "author": "Booker T. Washington",
+      "type": "gutenberg",
+      "gutenbergId": 2376,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "innocents-abroad",
+      "title": "The Innocents Abroad",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 3176,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "roughing-it",
+      "title": "Roughing It",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 3177,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "life-mississippi",
+      "title": "Life on the Mississippi",
+      "author": "Mark Twain",
+      "type": "gutenberg",
+      "gutenbergId": 245,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "voyage-beagle",
+      "title": "The Voyage of the Beagle",
+      "author": "Charles Darwin",
+      "type": "gutenberg",
+      "gutenbergId": 944,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "travels-marco",
+      "title": "The Travels of Marco Polo",
+      "author": "Marco Polo",
+      "type": "gutenberg",
+      "gutenbergId": 10636,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "confessions-rousseau",
+      "title": "The Confessions of Jean-Jacques Rousseau",
+      "author": "Jean-Jacques Rousseau",
+      "type": "gutenberg",
+      "gutenbergId": 3913,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "essays-bacon",
+      "title": "The Essays of Francis Bacon",
+      "author": "Francis Bacon",
+      "type": "gutenberg",
+      "gutenbergId": 575,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "wollstonecraft",
+      "title": "A Vindication of the Rights of Woman",
+      "author": "Mary Wollstonecraft",
+      "type": "gutenberg",
+      "gutenbergId": 3420,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "federalist",
+      "title": "The Federalist Papers",
+      "author": "Hamilton, Madison & Jay",
+      "type": "gutenberg",
+      "gutenbergId": 1404,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "grant-memoirs",
+      "title": "Personal Memoirs of U. S. Grant",
+      "author": "Ulysses S. Grant",
+      "type": "gutenberg",
+      "gutenbergId": 4367,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "sketch-book",
+      "title": "The Sketch Book of Geoffrey Crayon",
+      "author": "Washington Irving",
+      "type": "gutenberg",
+      "gutenbergId": 2048,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "nature-emerson",
+      "title": "Nature",
+      "author": "Ralph Waldo Emerson",
+      "type": "gutenberg",
+      "gutenbergId": 29433,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "essays-elia",
+      "title": "Essays of Elia",
+      "author": "Charles Lamb",
+      "type": "gutenberg",
+      "gutenbergId": 10343,
+      "minChapterWords": 60
+    },
+    {
+      "slug": "oregon-trail",
+      "title": "The Oregon Trail",
+      "author": "Francis Parkman",
+      "type": "gutenberg",
+      "gutenbergId": 1456,
+      "minChapterWords": 60
     }
   ]
 }

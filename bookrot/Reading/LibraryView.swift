@@ -7,11 +7,11 @@ struct LibraryView: View {
 
     /// A library entry plus its progress, used for display and sorting.
     struct Row: Identifiable {
-        let book: Book
+        let entry: LibraryEntry
         let readUnits: Int
         let lastReadAt: Date?
-        var id: String { book.id }
-        var total: Int { book.totalUnits }
+        var id: String { entry.id }
+        var total: Int { entry.totalUnits }
         var fraction: Double { total > 0 ? min(1, Double(readUnits) / Double(total)) : 0 }
         var percent: Int { Int((fraction * 100).rounded()) }
         var started: Bool { readUnits > 0 }
@@ -20,7 +20,7 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             List(rows) { row in
-                NavigationLink(value: row.book.id) {
+                NavigationLink(value: row.id) {
                     rowView(row)
                 }
             }
@@ -30,13 +30,15 @@ struct LibraryView: View {
                     .hideSharedBackgroundIfAvailable()
             }
             .navigationDestination(for: String.self) { bookID in
-                if let row = rows.first(where: { $0.id == bookID }) {
+                // Load full content lazily only when a book is opened.
+                if let row = rows.first(where: { $0.id == bookID }),
+                   let book = LibraryLoader.loadBook(id: bookID) {
                     // Already reading → straight into the reader (no summary detour).
                     // Not yet started → show the preview/summary first.
                     if row.started {
-                        ReaderView(book: row.book)
+                        ReaderView(book: book)
                     } else {
-                        BookDetailView(book: row.book)
+                        BookDetailView(book: book)
                     }
                 }
             }
@@ -46,10 +48,11 @@ struct LibraryView: View {
 
     private func rowView(_ row: Row) -> some View {
         HStack(spacing: 14) {
-            BookCover(book: row.book, width: 50, height: 72, corner: 8)
+            BookCover(coverImageName: row.entry.coverImageName, title: row.entry.title,
+                      width: 50, height: 72, corner: 8)
             VStack(alignment: .leading, spacing: 4) {
-                Text(row.book.title).font(.headline).lineLimit(2)
-                Text(row.book.author).font(.subheadline).foregroundStyle(.secondary)
+                Text(row.entry.title).font(.headline).lineLimit(2)
+                Text(row.entry.author).font(.subheadline).foregroundStyle(.secondary)
                 if row.started {
                     ProgressView(value: row.fraction)
                         .tint(OnboardingTheme.accent)
@@ -65,10 +68,10 @@ struct LibraryView: View {
     }
 
     private func reload() {
-        let library = LibraryLoader.loadBundledBooks()
-        let mapped = library.map { book -> Row in
-            let p = ReadingProgressStore.load(bookID: book.id)
-            return Row(book: book, readUnits: p.readUnitIDs.count, lastReadAt: p.lastReadAt)
+        let library = LibraryLoader.entries()
+        let mapped = library.map { entry -> Row in
+            let p = ReadingProgressStore.load(bookID: entry.id)
+            return Row(entry: entry, readUnits: p.readUnitIDs.count, lastReadAt: p.lastReadAt)
         }
         // Most recently read first; unread books keep their catalog order after.
         rows = mapped.enumerated().sorted { lhs, rhs in

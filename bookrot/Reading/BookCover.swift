@@ -4,14 +4,15 @@ import BookrotKit
 /// A book's cover artwork. Renders the bundled cover image when one was fetched
 /// at ingest, otherwise a styled gradient placeholder (e.g. for the Bible).
 struct BookCover: View {
-    let book: Book
+    let coverImageName: String?
+    let title: String
     var width: CGFloat
     var height: CGFloat
     var corner: CGFloat = 10
 
     var body: some View {
         Group {
-            if let image = BookCoverCache.image(named: book.coverImageName) {
+            if let image = BookCoverCache.image(named: coverImageName) {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
@@ -36,7 +37,7 @@ struct BookCover: View {
                     Image(systemName: "book.closed.fill")
                         .font(.system(size: width * 0.28, weight: .semibold))
                         .foregroundStyle(.white)
-                    Text(book.title)
+                    Text(title)
                         .font(.system(size: max(8, width * 0.13), weight: .semibold, design: .serif))
                         .foregroundStyle(.white.opacity(0.95))
                         .multilineTextAlignment(.center)

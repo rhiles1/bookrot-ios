@@ -18,11 +18,11 @@ final class HomeViewModel {
     var balanceText: String = LedgerState.minutesText(0)
 
     struct BookProgress: Identifiable {
-        let book: Book
+        let entry: LibraryEntry
         let readUnits: Int
         let lastReadAt: Date?
-        var id: String { book.id }
-        var total: Int { book.totalUnits }
+        var id: String { entry.id }
+        var total: Int { entry.totalUnits }
         var fraction: Double { total > 0 ? min(1, Double(readUnits) / Double(total)) : 0 }
         var percent: Int { Int((fraction * 100).rounded()) }
     }
@@ -44,10 +44,10 @@ final class HomeViewModel {
         greeting = Self.greeting(for: now)
         dateText = now.formatted(.dateTime.weekday(.wide).month(.wide).day()).uppercased()
 
-        let library = LibraryLoader.loadBundledBooks()
-        let all = library.map { book -> BookProgress in
-            let p = ReadingProgressStore.load(bookID: book.id)
-            return BookProgress(book: book, readUnits: p.readUnitIDs.count, lastReadAt: p.lastReadAt)
+        let library = LibraryLoader.entries()
+        let all = library.map { entry -> BookProgress in
+            let p = ReadingProgressStore.load(bookID: entry.id)
+            return BookProgress(entry: entry, readUnits: p.readUnitIDs.count, lastReadAt: p.lastReadAt)
         }
         libraryTotalUnits = library.reduce(0) { $0 + $1.totalUnits }
         totalUnitsRead = all.reduce(0) { $0 + $1.readUnits }
@@ -60,9 +60,9 @@ final class HomeViewModel {
         streak = ReadingStatsStore.currentStreak(asOf: now)
         readToday = ReadingStatsStore.units(on: now) > 0
 
-        if let unit = Self.passageOfTheDay(from: library, on: now) {
-            passageText = unit.text
-            passageSource = unit.source
+        if let excerpt = Self.excerptOfTheDay(from: library, on: now) {
+            passageText = excerpt.text
+            passageSource = excerpt.source
         }
 
         balanceText = LedgerController().state.balanceMinutesText
@@ -77,16 +77,14 @@ final class HomeViewModel {
         }
     }
 
-    private static func passageOfTheDay(from library: [Book], on date: Date) -> (text: String, source: String)? {
-        guard !library.isEmpty else { return nil }
-        // Deterministic per-day pick without flattening the whole library (which
-        // is ~52k units once the Bible is bundled): index into book → chapter → unit.
+    private static func excerptOfTheDay(from library: [LibraryEntry], on date: Date) -> (text: String, source: String)? {
+        // Deterministic per-day pick using the manifest's precomputed excerpts —
+        // no need to load any book's full content for the Home screen.
+        let pool = library.filter { ($0.excerpt?.isEmpty == false) }
+        guard !pool.isEmpty else { return nil }
         let seed = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1
-        let book = library[seed % library.count]
-        guard !book.chapters.isEmpty else { return nil }
-        let chapter = book.chapters[seed % book.chapters.count]
-        guard !chapter.units.isEmpty else { return nil }
-        let unit = chapter.units[seed % chapter.units.count]
-        return (text: unit.text, source: "\(book.title) · \(book.author)")
+        let entry = pool[seed % pool.count]
+        guard let text = entry.excerpt else { return nil }
+        return (text: text, source: "\(entry.title) · \(entry.author)")
     }
 }

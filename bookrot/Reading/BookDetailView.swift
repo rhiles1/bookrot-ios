@@ -17,7 +17,8 @@ struct BookDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                BookCover(book: book, width: 170, height: 250, corner: 14)
+                BookCover(coverImageName: book.coverImageName, title: book.title,
+                          width: 170, height: 250, corner: 14)
                     .padding(.top, 8)
 
                 VStack(spacing: 6) {

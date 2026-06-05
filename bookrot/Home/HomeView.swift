@@ -153,7 +153,9 @@ struct HomeView: View {
                 sectionLabel("CONTINUE READING", systemImage: "books.vertical.fill")
                 ForEach(vm.books) { item in
                     NavigationLink {
-                        ReaderView(book: item.book)
+                        if let book = LibraryLoader.loadBook(id: item.id) {
+                            ReaderView(book: book)
+                        }
                     } label: {
                         bookRow(item)
                     }
@@ -165,12 +167,13 @@ struct HomeView: View {
 
     private func bookRow(_ item: HomeViewModel.BookProgress) -> some View {
         HStack(spacing: 14) {
-            BookCover(book: item.book, width: 46, height: 64, corner: 8)
+            BookCover(coverImageName: item.entry.coverImageName, title: item.entry.title,
+                      width: 46, height: 64, corner: 8)
             VStack(alignment: .leading, spacing: 6) {
-                Text(item.book.title)
+                Text(item.entry.title)
                     .font(.headline)
                     .lineLimit(1)
-                Text(item.book.author)
+                Text(item.entry.author)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 ProgressView(value: item.fraction)
