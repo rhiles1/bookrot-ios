@@ -13,21 +13,21 @@ struct ReaderView: View {
     private let topBarHeight: CGFloat = 50
     private let bottomBarHeight: CGFloat = 64
     /// Immersive mode: hide the nav bar, tab bar, and bottom reader bar so the
-    /// page fills the screen. Tap the page (or swipe down) to bring chrome back.
+    /// page fills the screen. Tap the page or the right margin to bring chrome back.
     @State private var chromeHidden = false
     /// Briefly false right after the view appears so the tap that navigated into
     /// the reader can't leak through and toggle chrome / mark a unit read.
     @State private var interactionReady = false
 
-    // Auto-immersion: a fast vertical flick reveals chrome ("searching for the
-    // exit"); calm or slow reading lets it fade away again.
+    // Auto-immersion: once the reader is calm (no scrolling for a beat) the chrome
+    // fades away. Scrolling no longer forces it back — tap to do that.
     @State private var calmTask: Task<Void, Never>?
     /// After chrome is revealed, hold off auto-immersion so it doesn't snap shut.
     @State private var autoImmersePausedUntil = Date.distantPast
 
-    /// Drag velocity (points/sec) at/above which a vertical swipe is "fast".
-    /// Tunable; reading-pace scrolls sit well below this.
-    private let fastSwipeVelocity: CGFloat = 1200
+    /// Width of the invisible right-edge tap zone for toggling immersion. The text
+    /// column is unchanged; this only overlaps the right margin/edge of the text.
+    private let immersionTapZoneWidth: CGFloat = 44
 
     init(book: Book) {
         _vm = State(wrappedValue: ReaderViewModel(book: book))
@@ -82,25 +82,11 @@ struct ReaderView: View {
 
     private var immersionDrag: some Gesture {
         DragGesture(minimumDistance: 10)
-            .onChanged { value in
-                guard interactionReady, chromeHidden else { return }
-                // Fast vertical flick mid-drag → bail out of immersion immediately.
-                if abs(value.velocity.height) > fastSwipeVelocity,
-                   abs(value.velocity.height) > abs(value.velocity.width) {
-                    revealChrome(pause: 4)
-                }
-            }
-            .onEnded { value in
+            .onEnded { _ in
                 guard interactionReady else { return }
-                // Vertical only: fast flick reveals chrome, calm scrolling
-                // settles back into immersion. (Horizontal swipes are reserved
-                // for the system's interactive swipe-back to exit the book.)
-                if abs(value.velocity.height) > fastSwipeVelocity,
-                   abs(value.velocity.height) > abs(value.velocity.width) {
-                    revealChrome(pause: 4)
-                } else {
-                    scheduleImmerse(after: 0.8)
-                }
+                // Calm scrolling settles back into immersion. Fast flicks no longer
+                // pop the chrome — tap the page or the right margin for that.
+                scheduleImmerse(after: 0.8)
             }
     }
 
@@ -144,25 +130,31 @@ struct ReaderView: View {
         }
     }
 
-    /// Submenu for jumping to any chapter. Long books (e.g. the Bible) are
-    /// bucketed into ranges so the menu stays navigable.
-    @ViewBuilder
+    /// Top-bar submenu for jumping to any chapter.
     private var chapterMenu: some View {
-        let chapters = vm.book.chapters
         Menu {
-            if chapters.count > 40 {
-                let bucket = 25
-                ForEach(Array(stride(from: 0, to: chapters.count, by: bucket)), id: \.self) { start in
-                    let end = min(start + bucket, chapters.count)
-                    Menu("Chapters \(start + 1)–\(end)") {
-                        chapterButtons(start..<end)
-                    }
-                }
-            } else {
-                chapterButtons(0..<chapters.count)
-            }
+            chapterPickerContent
         } label: {
             Label("Go to chapter", systemImage: "list.bullet")
+        }
+    }
+
+    /// The chapter list itself, shared by the top `•••` submenu and the bottom-bar
+    /// chapter button. Long books (e.g. the Bible) are bucketed into ranges so the
+    /// menu stays navigable.
+    @ViewBuilder
+    private var chapterPickerContent: some View {
+        let chapters = vm.book.chapters
+        if chapters.count > 40 {
+            let bucket = 25
+            ForEach(Array(stride(from: 0, to: chapters.count, by: bucket)), id: \.self) { start in
+                let end = min(start + bucket, chapters.count)
+                Menu("Chapters \(start + 1)–\(end)") {
+                    chapterButtons(start..<end)
+                }
+            }
+        } else {
+            chapterButtons(0..<chapters.count)
         }
     }
 
@@ -204,6 +196,16 @@ struct ReaderView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { toggleChrome() }
+        }
+        .overlay(alignment: .trailing) {
+            // Wider invisible safe zone along the right edge: tapping here always
+            // toggles immersion, even over the right edge of a line of text. The
+            // text column itself is unchanged — only this tap zone is wider.
+            Color.clear
+                .frame(width: immersionTapZoneWidth)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture { toggleChrome() }
         }
         .id(vm.chapterIndex)
         .transition(.opacity)
@@ -249,8 +251,18 @@ struct ReaderView: View {
             Spacer(minLength: 0)
             VStack(spacing: 3) {
                 BalancePill(text: vm.balanceText)
-                Text("Chapter \(vm.chapterIndex + 1) of \(vm.book.chapters.count)")
-                    .font(.caption2).foregroundStyle(.secondary)
+                Menu {
+                    chapterPickerContent
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("Chapter \(vm.chapterIndex + 1) of \(vm.book.chapters.count)")
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 9))
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             Spacer(minLength: 0)
             chapterArrow("chevron.right", enabled: vm.canGoNext) { vm.goNextChapter() }
