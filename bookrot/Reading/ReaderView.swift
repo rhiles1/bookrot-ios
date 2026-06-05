@@ -8,26 +8,25 @@ struct ReaderView: View {
     @State private var showSummary = false
     @State private var confirmRestart = false
 
-    /// Constant insets reserved for the floating chrome so the page text never
-    /// shifts when the bars fade in/out.
+    /// Constant insets reserved for the chrome so the page text sits clear of the
+    /// top/bottom bars.
     private let topBarHeight: CGFloat = 50
     private let bottomBarHeight: CGFloat = 64
-    /// Immersive mode: hide the nav bar, tab bar, and bottom reader bar so the
-    /// page fills the screen. Tap the page or the right margin to bring chrome back.
-    @State private var chromeHidden = false
+
     /// Briefly false right after the view appears so the tap that navigated into
-    /// the reader can't leak through and toggle chrome / mark a unit read.
+    /// the reader can't leak through and mark a unit read.
     @State private var interactionReady = false
 
-    // Auto-immersion: once the reader is calm (no scrolling for a beat) the chrome
-    // fades away. Scrolling no longer forces it back — tap to do that.
-    @State private var calmTask: Task<Void, Never>?
-    /// After chrome is revealed, hold off auto-immersion so it doesn't snap shut.
-    @State private var autoImmersePausedUntil = Date.distantPast
-
-    /// Width of the invisible right-edge tap zone for toggling immersion. The text
-    /// column is unchanged; this only overlaps the right margin/edge of the text.
-    private let immersionTapZoneWidth: CGFloat = 44
+    // MARK: Chapter pager (Snapchat-style interactive drag)
+    /// Live horizontal drag translation of the chapter pager.
+    @State private var dragOffset: CGFloat = 0
+    /// Measured page width, used to drive snap animations from the arrows/menu.
+    @State private var pageWidth: CGFloat = 0
+    /// Far-left strip reserved for the system swipe-back (exit book) gesture, so a
+    /// left-edge drag exits the book instead of changing chapter.
+    private let edgeExitZone: CGFloat = 28
+    /// How far you must drag (as a fraction of width) to commit a chapter change.
+    private let swipeCommitFraction: CGFloat = 0.28
 
     init(book: Book) {
         _vm = State(wrappedValue: ReaderViewModel(book: book))
@@ -35,24 +34,15 @@ struct ReaderView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            chapterScroll
+            chapterPager
             topBar
-                .offset(y: chromeHidden ? -(topBarHeight + 12) : 0)
-                .opacity(chromeHidden ? 0 : 1)
-                .allowsHitTesting(!chromeHidden)
         }
-        .overlay(alignment: .bottom) {
-            chapterNav
-                .offset(y: chromeHidden ? (bottomBarHeight + 12) : 0)
-                .opacity(chromeHidden ? 0 : 1)
-                .allowsHitTesting(!chromeHidden)
-        }
-        // Custom chrome floats over a fixed-inset page, so the system bars never
-        // reflow the text. They stay hidden for the whole reader session.
+        .overlay(alignment: .bottom) { chapterNav }
+        // Custom chrome over a fixed-inset page; system bars stay hidden so the
+        // text never reflows.
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar, .tabBar)
-        // Re-enable the system's interactive swipe-back (left edge → exit book)
-        // even though the back button is hidden. Smooth, half-swipe cancelable.
+        // Re-enable the system's interactive swipe-back (left edge → exit book).
         .background(InteractiveSwipeBack())
         .overlay {
             if vm.showComprehensionPrompt { comprehensionOverlay }
@@ -69,26 +59,10 @@ struct ReaderView: View {
         .task {
             try? await Task.sleep(for: .milliseconds(350))
             interactionReady = true
-            scheduleImmerse(after: 1.5)
         }
-        .onDisappear { calmTask?.cancel() }
-        // Failsafe: re-tapping the same sentence (e.g. trying to escape) toggles
-        // immersion so the chrome — and the back button — come back.
-        .onChange(of: vm.immersionToggleRequests) { _, _ in toggleChrome() }
-        // Runs alongside the ScrollView so we can read drag velocity without
-        // stealing the scroll.
-        .simultaneousGesture(immersionDrag)
     }
 
-    private var immersionDrag: some Gesture {
-        DragGesture(minimumDistance: 10)
-            .onEnded { _ in
-                guard interactionReady else { return }
-                // Calm scrolling settles back into immersion. Fast flicks no longer
-                // pop the chrome — tap the page or the right margin for that.
-                scheduleImmerse(after: 0.8)
-            }
-    }
+    // MARK: Top bar
 
     private var topBar: some View {
         HStack(spacing: 8) {
@@ -162,7 +136,7 @@ struct ReaderView: View {
     private func chapterButtons(_ range: Range<Int>) -> some View {
         ForEach(range, id: \.self) { i in
             Button {
-                withAnimation(OnboardingTheme.smooth) { vm.goToChapter(i) }
+                jumpChapter(i)
             } label: {
                 if i == vm.chapterIndex {
                     Label(vm.book.chapters[i].title, systemImage: "checkmark")
@@ -173,81 +147,147 @@ struct ReaderView: View {
         }
     }
 
-    private var chapterScroll: some View {
-        ScrollView {
+    // MARK: Chapter pager
+
+    /// Three-page window (prev / current / next) offset by the live drag, so the
+    /// current chapter follows the finger and the neighbour peeks in — a smooth,
+    /// half-swipe-cancelable transition. Drag right (left→right) = previous
+    /// chapter; drag left (right→left) = next chapter. The far-left edge is left to
+    /// the system swipe-back so you can still swipe all the way from the left to
+    /// exit the book.
+    private var chapterPager: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            HStack(spacing: 0) {
+                sidePage(prevIndex, width: w)
+                chapterPage(vm.chapterIndex).frame(width: w)
+                sidePage(nextIndex, width: w)
+            }
+            .offset(x: -w + dragOffset)
+            .simultaneousGesture(pagerDrag(width: w))
+            .onAppear { pageWidth = w }
+            .onChange(of: w) { _, new in pageWidth = new }
+        }
+    }
+
+    private var prevIndex: Int? { vm.canGoPrev ? vm.chapterIndex - 1 : nil }
+    private var nextIndex: Int? { vm.canGoNext ? vm.chapterIndex + 1 : nil }
+
+    @ViewBuilder
+    private func sidePage(_ index: Int?, width: CGFloat) -> some View {
+        if let index {
+            chapterPage(index).frame(width: width)
+        } else {
+            Color.clear.frame(width: width)
+        }
+    }
+
+    private func chapterPage(_ index: Int) -> some View {
+        let chapter = vm.book.chapters[index]
+        return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text(vm.chapter.title)
+                Text(chapter.title)
                     .font(.system(.title2, design: .serif).weight(.bold))
                     .padding(.top, 8)
-                ForEach(vm.chapter.units) { unit in
+                ForEach(chapter.units) { unit in
                     UnitView(unit: unit, read: vm.isRead(unit),
                              bionic: bionicReading) {
-                        guard interactionReady else { return }
+                        // Only the centered (current) chapter is tappable.
+                        guard interactionReady, index == vm.chapterIndex else { return }
                         vm.tapUnit(unit)
                     }
                 }
             }
             .padding(.horizontal, 20)
-            // Constant insets reserve room for the floating bars so the page
-            // sits in the same place whether or not the chrome is showing, and
-            // the bars never cover the first/last lines.
+            // Constant insets reserve room for the bars so the page sits clear of
+            // them.
             .padding(.top, topBarHeight + 8)
             .padding(.bottom, bottomBarHeight + 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .onTapGesture { toggleChrome() }
         }
-        .overlay(alignment: .trailing) {
-            // Wider invisible safe zone along the right edge: tapping here always
-            // toggles immersion, even over the right edge of a line of text. The
-            // text column itself is unchanged — only this tap zone is wider.
-            Color.clear
-                .frame(width: immersionTapZoneWidth)
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .onTapGesture { toggleChrome() }
-        }
-        .id(vm.chapterIndex)
-        .transition(.opacity)
+        .scrollIndicators(.hidden)
+        .id(index)
     }
 
-    // MARK: Immersion control
-
-    /// Manual toggle (tap on whitespace, or the same-sentence failsafe).
-    private func toggleChrome() {
-        guard interactionReady else { return }
-        if chromeHidden { revealChrome(pause: 6) } else { setChrome(true) }
+    private func pagerDrag(width: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { value in
+                guard interactionReady else { return }
+                // Reserve the left edge for the exit-book swipe.
+                if value.startLocation.x < edgeExitZone { return }
+                // Only horizontal-dominant drags page chapters; vertical scrolls
+                // pass through to the page's own ScrollView.
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                var t = value.translation.width
+                // Resist at the ends, where there's no neighbour to reveal.
+                if (t > 0 && !vm.canGoPrev) || (t < 0 && !vm.canGoNext) { t *= 0.3 }
+                dragOffset = t
+            }
+            .onEnded { value in
+                guard interactionReady else { return }
+                if value.startLocation.x < edgeExitZone { resetOffset(); return }
+                guard abs(value.translation.width) > abs(value.translation.height) else {
+                    resetOffset(); return
+                }
+                let t = value.translation.width
+                let threshold = width * swipeCommitFraction
+                if t <= -threshold, vm.canGoNext {
+                    slide(forward: true, width: width)
+                } else if t >= threshold, vm.canGoPrev {
+                    slide(forward: false, width: width)
+                } else {
+                    resetOffset()
+                }
+            }
     }
 
-    private func setChrome(_ hidden: Bool) {
-        guard chromeHidden != hidden else { return }
-        withAnimation(OnboardingTheme.smooth) { chromeHidden = hidden }
-    }
-
-    /// Bring chrome back and hold off auto-immersion for `pause` seconds so it
-    /// doesn't immediately snap shut while the user looks for the exit.
-    private func revealChrome(pause: Double) {
-        autoImmersePausedUntil = Date().addingTimeInterval(pause)
-        setChrome(false)
-        scheduleImmerse(after: pause + 0.1)
-    }
-
-    /// Fade chrome away for immersion once `seconds` of calm have passed (never
-    /// before any active auto-immersion pause expires).
-    private func scheduleImmerse(after seconds: Double) {
-        calmTask?.cancel()
-        calmTask = Task { @MainActor in
-            let target = max(Date().addingTimeInterval(seconds), autoImmersePausedUntil)
-            let delay = target.timeIntervalSinceNow
-            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
-            guard !Task.isCancelled, interactionReady, !chromeHidden else { return }
-            setChrome(true)
+    private func resetOffset() {
+        withAnimation(.interactiveSpring(response: 0.3, dampingFraction: 0.86)) {
+            dragOffset = 0
         }
     }
+
+    /// Animate the pager fully to the neighbour, then swap the chapter and reset
+    /// the offset in one non-animated transaction so the hand-off is seamless.
+    private func slide(forward: Bool, width: CGFloat) {
+        let target = forward ? -width : width
+        withAnimation(.easeOut(duration: 0.22)) {
+            dragOffset = target
+        } completion: {
+            var tx = Transaction()
+            tx.disablesAnimations = true
+            withTransaction(tx) {
+                if forward { vm.goNextChapter() } else { vm.goPrevChapter() }
+                dragOffset = 0
+            }
+        }
+    }
+
+    /// Adjacent navigation from the bottom arrows, animated like a swipe.
+    private func slideChapter(forward: Bool) {
+        guard forward ? vm.canGoNext : vm.canGoPrev else { return }
+        if pageWidth > 0 {
+            slide(forward: forward, width: pageWidth)
+        } else {
+            if forward { vm.goNextChapter() } else { vm.goPrevChapter() }
+        }
+    }
+
+    /// Direct jump from the chapter menu (no slide-through for distant chapters).
+    private func jumpChapter(_ i: Int) {
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) {
+            vm.goToChapter(i)
+            dragOffset = 0
+        }
+    }
+
+    // MARK: Bottom bar
 
     private var chapterNav: some View {
         HStack(spacing: 8) {
-            chapterArrow("chevron.left", enabled: vm.canGoPrev) { vm.goPrevChapter() }
+            chapterArrow("chevron.left", enabled: vm.canGoPrev) { slideChapter(forward: false) }
             Spacer(minLength: 0)
             VStack(spacing: 3) {
                 BalancePill(text: vm.balanceText)
@@ -265,7 +305,7 @@ struct ReaderView: View {
                 .buttonStyle(.plain)
             }
             Spacer(minLength: 0)
-            chapterArrow("chevron.right", enabled: vm.canGoNext) { vm.goNextChapter() }
+            chapterArrow("chevron.right", enabled: vm.canGoNext) { slideChapter(forward: true) }
         }
         .padding(.horizontal, 8)
         .padding(.top, 6)
@@ -274,9 +314,7 @@ struct ReaderView: View {
     }
 
     private func chapterArrow(_ systemName: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            withAnimation(OnboardingTheme.smooth) { action() }
-        } label: {
+        Button(action: action) {
             Image(systemName: systemName)
                 .font(.title3.weight(.semibold))
                 .frame(width: 88, height: 48)
