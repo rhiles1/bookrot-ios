@@ -17,10 +17,10 @@ struct bookrotApp: App {
             RootView()
         }
         .onChange(of: scenePhase) { _, phase in
-            // Keep the shield in sync with the ledger: arm a burn-down session
-            // when leaving the app with time banked, and apply the midnight reset
-            // / re-shield on return. No-ops until Screen Time is authorized and
-            // apps are selected.
+            // Keep the shield in sync with the ledger: apply the midnight reset,
+            // expire a finished unlock block (re-shield), and otherwise leave the
+            // apps shielded. Never auto-unlocks — the user spends a block to
+            // unlock. No-ops until Screen Time is authorized and apps are chosen.
             switch phase {
             case .active, .background:
                 ScreenTimeController.reconcile()

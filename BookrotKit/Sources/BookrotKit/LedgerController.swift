@@ -74,7 +74,8 @@ public final class LedgerController {
 
         if s.resetAtMidnight {
             s.balanceSeconds = 0
-            s.sessionStartBalanceSeconds = nil
+            s.grantExpiresAt = nil
+            s.isShielded = true
         }
         s.lastResetDay = today
         store.save(s)
@@ -107,45 +108,49 @@ public final class LedgerController {
         return s
     }
 
-    /// Begins a burn-down session: snapshots the current balance, marks the apps
-    /// unshielded, and returns the cumulative minute thresholds (1…N) to pre-arm
-    /// as `DeviceActivityEvent`s, where `N = min(floor(balance/60), 19)`.
+    /// Spends a prepaid block: debits `min(requested, affordable)` whole minutes
+    /// up front, records the wall-clock expiry, and unshields. The minutes are
+    /// committed immediately so the balance can never drift or go negative even
+    /// if the re-shield fires late — the user just gets the time they paid for.
     ///
-    /// Returns `nil` when nothing is spendable (< 1:00 banked) — the caller
-    /// should keep the apps shielded in that case.
+    /// Returns the granted block (clamped to the balance) or `nil` when nothing
+    /// is spendable (< 1:00 banked, or a non-positive request).
     @discardableResult
-    public func beginGrantSession() -> GrantPlan? {
+    public func spend(minutes requested: Int, now: Date? = nil) -> SpendResult? {
         var s = store.load()
-        guard s.balanceSeconds >= 60 else { return nil }
-        let n = min(s.balanceSeconds / 60, GrantPlan.maxThresholds)
-        guard n >= 1 else { return nil }
-        s.sessionStartBalanceSeconds = s.balanceSeconds
+        let affordable = s.balanceSeconds / 60
+        let m = min(max(0, requested), affordable)
+        guard m >= 1 else { return nil }
+        let start = now ?? self.now()
+        s.balanceSeconds -= m * 60
+        s.grantExpiresAt = start.addingTimeInterval(TimeInterval(m * 60))
         s.isShielded = false
         store.save(s)
-        return GrantPlan(thresholdsMinutes: Array(1...n))
+        return SpendResult(minutes: m, expiresAt: s.grantExpiresAt!)
     }
 
-    /// Applies a `tick.k` threshold event from the monitor: recomputes the
-    /// balance from `sessionStartBalanceSeconds` (never decrements blindly, since
-    /// recent iOS can fire ticks early), and decides whether to re-shield.
-    ///
-    /// Re-shields when the remaining balance drops below 1:00 or the session
-    /// reaches the pre-armed cap (k == 19). Recomputing from the session start
-    /// also makes partial usage correct: if the user only used 3 of 5 granted
-    /// minutes, only ticks 1–3 fire and the balance reflects exactly that.
+    /// Ends the active block now: clears the expiry and re-shields. Idempotent.
     @discardableResult
-    public func applyTick(minute k: Int) -> TickResult {
+    public func endBlock() -> LedgerState {
         var s = store.load()
-        let start = s.sessionStartBalanceSeconds ?? s.balanceSeconds
-        s.balanceSeconds = max(0, start - max(0, k) * 60)
-        var shouldShield = false
-        if s.balanceSeconds < 60 || k >= GrantPlan.maxThresholds {
-            shouldShield = true
-            s.isShielded = true
-            s.sessionStartBalanceSeconds = nil
-        }
+        s.grantExpiresAt = nil
+        s.isShielded = true
         store.save(s)
-        return TickResult(state: s, shouldShield: shouldShield)
+        return s
+    }
+
+    /// Re-shields if the active block's wall-clock deadline has passed. Returns
+    /// true when it expired (caller should apply the system shield). Used as a
+    /// fail-safe on app foreground in case the monitor's end event was missed.
+    @discardableResult
+    public func expireIfElapsed(now: Date? = nil) -> Bool {
+        var s = store.load()
+        guard let expiry = s.grantExpiresAt else { return false }
+        guard (now ?? self.now()) >= expiry else { return false }
+        s.grantExpiresAt = nil
+        s.isShielded = true
+        store.save(s)
+        return true
     }
 
     /// Admin: add (or, with a negative value, remove) whole minutes directly,
@@ -165,7 +170,8 @@ public final class LedgerController {
     public func setBalanceSeconds(_ seconds: Int) -> LedgerState {
         var s = store.load()
         s.balanceSeconds = max(0, seconds)
-        s.sessionStartBalanceSeconds = nil
+        s.grantExpiresAt = nil
+        s.isShielded = true
         store.save(s)
         return s
     }
@@ -177,28 +183,15 @@ public final class LedgerController {
     }
 }
 
-/// The pre-armed threshold plan returned by `beginGrantSession()`.
-public struct GrantPlan: Equatable {
-    /// Cumulative minute thresholds to arm as events: [1, 2, … N].
-    public let thresholdsMinutes: [Int]
+/// The granted prepaid block returned by `spend(minutes:)`.
+public struct SpendResult: Equatable {
+    /// Whole minutes actually granted (the request clamped to the balance).
+    public let minutes: Int
+    /// Wall-clock instant the block ends and the apps re-shield.
+    public let expiresAt: Date
 
-    /// iOS caps a single monitoring session at ~20 concurrent events; we arm at
-    /// most 19 minute-thresholds in one grant and re-arm from the app for more.
-    public static let maxThresholds = 19
-
-    public init(thresholdsMinutes: [Int]) {
-        self.thresholdsMinutes = thresholdsMinutes
-    }
-}
-
-/// Outcome of applying a `tick.k` event to the ledger.
-public struct TickResult: Equatable {
-    public let state: LedgerState
-    /// True when the caller should (re)shield the chosen apps now.
-    public let shouldShield: Bool
-
-    public init(state: LedgerState, shouldShield: Bool) {
-        self.state = state
-        self.shouldShield = shouldShield
+    public init(minutes: Int, expiresAt: Date) {
+        self.minutes = minutes
+        self.expiresAt = expiresAt
     }
 }

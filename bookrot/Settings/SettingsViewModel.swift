@@ -134,8 +134,8 @@ final class SettingsViewModel {
         refresh()
     }
 
-    func startGrantSession() {
-        ScreenTimeController.startGrantSession()
+    func spendQuickBlock() {
+        _ = ScreenTimeController.spend(minutes: ScreenTimeController.quickUnlockMinutes)
         refresh()
     }
 

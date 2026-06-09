@@ -84,14 +84,16 @@ final class LedgerControllerTests: XCTestCase {
     func testMidnightResetZeroesWhenEnabledAndDayChanged() {
         let store = InMemoryLedgerStore(
             LedgerState(balanceSeconds: 300,
-                        sessionStartBalanceSeconds: 360,
+                        isShielded: false,
+                        grantExpiresAt: Date(timeIntervalSince1970: 1_700_000_000),
                         resetAtMidnight: true,
                         lastResetDay: "2026-06-02")
         )
         let c = controller(store, now: { self.date(2026, 6, 3) })
         c.applyMidnightResetIfNeeded()
         XCTAssertEqual(store.state.balanceSeconds, 0)
-        XCTAssertNil(store.state.sessionStartBalanceSeconds)
+        XCTAssertNil(store.state.grantExpiresAt)
+        XCTAssertTrue(store.state.isShielded, "Reset re-shields")
         XCTAssertEqual(store.state.lastResetDay, "2026-06-03")
     }
 

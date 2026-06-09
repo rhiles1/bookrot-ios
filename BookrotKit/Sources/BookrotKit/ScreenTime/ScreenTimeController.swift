@@ -63,12 +63,12 @@ public enum ScreenTimeController {
 
     // MARK: Shield on/off
 
-    /// Shields the chosen apps/categories now, records it, and stops any live
-    /// grant session.
+    /// Shields the chosen apps/categories now, ends any active block, and stops
+    /// the monitoring session.
     public static func shieldNow() {
         applyShield()
         DeviceActivityCenter().stopMonitoring([grantActivity])
-        LedgerController().setShielded(true)
+        LedgerController().endBlock()
     }
 
     /// Clears the shield across every token type (does not touch the ledger's
@@ -81,82 +81,106 @@ public enum ScreenTimeController {
         store.shield.webDomainCategories = nil
     }
 
-    // MARK: Burn-down session
+    // MARK: Prepaid block (burn-down)
 
-    /// Unshields the chosen apps and starts ONE monitoring activity with N
-    /// pre-armed minute thresholds (1…N, N = min(floor(balance/60), 19)) on a
-    /// daily schedule. Each event fires once as real usage crosses its
-    /// threshold, which gives accurate per-minute accounting and correct partial
-    /// usage. No-ops (and re-shields) when nothing is spendable.
-    public static func startGrantSession() {
+    /// The one-tap amount the block screen's primary button spends. 15 min is the
+    /// floor at which a true wall-clock `DeviceActivitySchedule` can re-shield.
+    public static let quickUnlockMinutes = 15
+
+    /// Smallest wall-clock schedule iOS allows (minutes). Shorter blocks fall back
+    /// to a single usage-threshold event.
+    private static let minScheduleMinutes = 15
+
+    /// Spends a prepaid block of up to `requested` minutes: debits the minutes up
+    /// front, unshields, and arms exactly one re-shield trigger for that block:
+    ///
+    /// - `>= 15 min` → a one-shot `DeviceActivitySchedule` ending `m` minutes from
+    ///   now (true wall-clock; re-shields on `intervalDidEnd`).
+    /// - `< 15 min`  → a single usage-threshold event at `m` minutes (iOS won't
+    ///   schedule a sub-15-min interval); re-shields on `eventDidReachThreshold`.
+    ///
+    /// Either way the ledger also records `grantExpiresAt`, so `reconcile()` is a
+    /// wall-clock fail-safe if the system event is missed. No-ops when nothing is
+    /// spendable or no apps are chosen.
+    @discardableResult
+    public static func spend(minutes requested: Int) -> Int {
         let ledger = LedgerController()
-        guard let plan = ledger.beginGrantSession() else {
-            shieldNow()
-            return
-        }
-
         let sel = selection
         let apps = sel.applicationTokens
         let cats = sel.categoryTokens
         let webs = sel.webDomainTokens
-        guard !apps.isEmpty || !cats.isEmpty || !webs.isEmpty else { return }
+        guard !apps.isEmpty || !cats.isEmpty || !webs.isEmpty else { return 0 }
 
-        var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
-        for k in plan.thresholdsMinutes {
-            events[DeviceActivityEvent.Name(Identifiers.tickEventName(k))] = DeviceActivityEvent(
-                applications: apps,
-                categories: cats,
-                webDomains: webs,
-                threshold: DateComponents(minute: k),
-                includesPastActivity: false
-            )
-        }
+        let now = Date()
+        guard let result = ledger.spend(minutes: requested, now: now) else { return 0 }
+        let m = result.minutes
 
-        let schedule = DeviceActivitySchedule(
-            intervalStart: DateComponents(hour: 0, minute: 0),
-            intervalEnd: DateComponents(hour: 23, minute: 59, second: 59),
-            repeats: true
-        )
-
-        // Unshield only after the session is armed, so we never leave the apps
-        // open without monitoring running.
         let center = DeviceActivityCenter()
         center.stopMonitoring([grantActivity])
         do {
-            try center.startMonitoring(grantActivity, during: schedule, events: events)
+            if m >= minScheduleMinutes {
+                let cal = Calendar.current
+                let start = cal.dateComponents([.hour, .minute, .second], from: now)
+                let end = cal.dateComponents([.hour, .minute, .second],
+                                             from: now.addingTimeInterval(TimeInterval(m * 60)))
+                let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: false)
+                try center.startMonitoring(grantActivity, during: schedule)
+            } else {
+                let schedule = DeviceActivitySchedule(
+                    intervalStart: DateComponents(hour: 0, minute: 0),
+                    intervalEnd: DateComponents(hour: 23, minute: 59, second: 59),
+                    repeats: true
+                )
+                let event = DeviceActivityEvent(
+                    applications: apps, categories: cats, webDomains: webs,
+                    threshold: DateComponents(minute: m), includesPastActivity: false
+                )
+                try center.startMonitoring(grantActivity, during: schedule,
+                                           events: [DeviceActivityEvent.Name(Identifiers.blockEventName): event])
+            }
             clearShield()
+            return m
         } catch {
-            // Couldn't arm monitoring — fail safe by re-shielding.
+            // Couldn't arm monitoring — refund the block and stay shielded.
+            ledger.addMinutes(m)
             shieldNow()
+            return 0
         }
     }
 
-    /// Called by the monitor extension on each `tick.k` threshold. Recomputes the
-    /// balance from the session start and re-shields when the grant is spent.
-    public static func handleTick(_ eventRawValue: String) {
-        guard let k = Identifiers.minute(fromTickEventName: eventRawValue) else { return }
-        let result = LedgerController().applyTick(minute: k)
-        if result.shouldShield {
-            applyShield()
-            DeviceActivityCenter().stopMonitoring([grantActivity])
-        }
+    /// Ends the current block: clears the expiry, re-shields, and stops the
+    /// monitoring session. Called by the monitor extension on the block's end
+    /// (schedule interval end or usage threshold) and by the fail-safe path.
+    public static func handleBlockEnd() {
+        LedgerController().endBlock()
+        applyShield()
+        DeviceActivityCenter().stopMonitoring([grantActivity])
     }
 
     // MARK: Reconcile
 
     /// Brings the shield/monitoring state in line with the ledger. Call on app
-    /// launch, scene activation/background, and after the balance changes:
+    /// launch, scene activation/background, after selection changes, etc.:
     /// - applies the midnight reset,
-    /// - if ≥ 1:00 is banked → (re)arm a burn-down session (apps usable),
+    /// - if a block is active and still in its window → keep apps open,
+    /// - if a block has expired (missed end event) → re-shield,
     /// - otherwise → shield.
     ///
-    /// No-ops until the user has authorized Screen Time and chosen apps.
+    /// Crucially this never auto-unlocks: banking minutes does not open the apps;
+    /// the user must explicitly spend a block. No-ops until Screen Time is
+    /// authorized and apps are chosen.
     public static func reconcile() {
         let ledger = LedgerController()
         ledger.applyMidnightResetIfNeeded()
         guard isAuthorized, FamilySelectionStore.hasSelection else { return }
-        if ledger.state.balanceSeconds >= 60 {
-            startGrantSession()
+
+        if ledger.state.grantExpiresAt != nil {
+            if ledger.expireIfElapsed() {
+                applyShield()
+                DeviceActivityCenter().stopMonitoring([grantActivity])
+            } else {
+                clearShield() // block still active — keep apps usable
+            }
         } else {
             shieldNow()
         }

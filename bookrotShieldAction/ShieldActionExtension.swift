@@ -31,6 +31,13 @@ class ShieldActionExtension: ShieldActionDelegate {
     private func respond(to action: ShieldAction, completionHandler: @escaping (ShieldActionResponse) -> Void) {
         switch action {
         case .primaryButtonPressed:
+            // If minutes are banked, spend a quick block right here and let the
+            // user back in (they reopen the now-unshielded app). Otherwise fall
+            // back to the two-step nudge toward reading in bookrot.
+            if ScreenTimeController.spend(minutes: ScreenTimeController.quickUnlockMinutes) > 0 {
+                completionHandler(.close)
+                return
+            }
             switch ShieldInteraction.registerPrimaryPress() {
             case .nudge:
                 postReminder()

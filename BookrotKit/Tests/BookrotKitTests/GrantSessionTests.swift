@@ -8,95 +8,86 @@ private final class InMemoryStore: LedgerStore {
     func save(_ state: LedgerState) { self.state = state }
 }
 
-/// Covers the M2 burn-down math: pre-arming a grant session and applying the
-/// per-minute `tick.k` events. The actual Screen Time orchestration is
-/// device-only, but this is the accounting it depends on.
+/// Covers the prepaid-block burn-down math: spending debits minutes up front and
+/// records a wall-clock expiry; the block ends on `endBlock`/`expireIfElapsed`.
+/// The Screen Time orchestration is device-only, but this is the accounting it
+/// depends on.
 final class GrantSessionTests: XCTestCase {
+
+    private let t0 = Date(timeIntervalSince1970: 1_000_000)
 
     private func controller(_ store: LedgerStore) -> LedgerController {
         LedgerController(store: store, settingsProvider: { EarnSettings(secondsPerUnit: 60) })
     }
 
-    // MARK: beginGrantSession
+    // MARK: spend
 
-    func testBeginGrantSessionArmsFloorOfBalanceMinutes() {
-        let store = InMemoryStore(LedgerState(balanceSeconds: 5 * 60 + 30)) // 5.5 min
-        let plan = controller(store).beginGrantSession()
-        XCTAssertEqual(plan?.thresholdsMinutes, [1, 2, 3, 4, 5])
-        XCTAssertEqual(store.state.sessionStartBalanceSeconds, 330)
-        XCTAssertFalse(store.state.isShielded, "Starting a session unshields")
+    func testSpendDebitsUpfrontAndSetsExpiry() {
+        let store = InMemoryStore(LedgerState(balanceSeconds: 600)) // 10 min
+        let result = controller(store).spend(minutes: 5, now: t0)
+        XCTAssertEqual(result?.minutes, 5)
+        XCTAssertEqual(store.state.balanceSeconds, 300, "5 min debited up front")
+        XCTAssertEqual(store.state.grantExpiresAt, t0.addingTimeInterval(300))
+        XCTAssertFalse(store.state.isShielded, "Spending unshields")
     }
 
-    func testBeginGrantSessionCapsAt19Events() {
-        let store = InMemoryStore(LedgerState(balanceSeconds: 60 * 60)) // 60 min banked
-        let plan = controller(store).beginGrantSession()
-        XCTAssertEqual(plan?.thresholdsMinutes.count, 19)
-        XCTAssertEqual(plan?.thresholdsMinutes.last, 19)
+    func testSpendClampsToBalance() {
+        let store = InMemoryStore(LedgerState(balanceSeconds: 3 * 60 + 30)) // 3.5 min
+        let result = controller(store).spend(minutes: 15, now: t0)
+        XCTAssertEqual(result?.minutes, 3, "Clamped to whole affordable minutes")
+        XCTAssertEqual(store.state.balanceSeconds, 30, "Only the 3 spent minutes are debited")
     }
 
-    func testBeginGrantSessionNilWhenNotSpendable() {
+    func testSpendNilWhenBelowOneMinute() {
         let store = InMemoryStore(LedgerState(balanceSeconds: 59, isShielded: true))
-        XCTAssertNil(controller(store).beginGrantSession())
+        XCTAssertNil(controller(store).spend(minutes: 5, now: t0))
         XCTAssertTrue(store.state.isShielded, "Sub-minute balance leaves the shield untouched")
+        XCTAssertNil(store.state.grantExpiresAt)
     }
 
-    // MARK: applyTick
-
-    func testTickRecomputesFromSessionStartNotBlindDecrement() {
-        let store = InMemoryStore(
-            LedgerState(balanceSeconds: 300, isShielded: false, sessionStartBalanceSeconds: 300)
-        )
-        let c = controller(store)
-        // Tick 2 => 2 minutes used this session => 300 - 120 = 180s remaining.
-        let r = c.applyTick(minute: 2)
-        XCTAssertEqual(r.state.balanceSeconds, 180)
-        XCTAssertFalse(r.shouldShield)
+    func testSpendNilForNonPositiveRequest() {
+        let store = InMemoryStore(LedgerState(balanceSeconds: 600))
+        XCTAssertNil(controller(store).spend(minutes: 0, now: t0))
+        XCTAssertEqual(store.state.balanceSeconds, 600)
     }
 
-    func testTickPartialUsageIsCreditedCorrectly() {
-        // 5 min granted, user only uses 3 then stops: only ticks 1..3 fire.
-        let store = InMemoryStore(
-            LedgerState(balanceSeconds: 300, isShielded: false, sessionStartBalanceSeconds: 300)
-        )
-        let c = controller(store)
-        _ = c.applyTick(minute: 1)
-        _ = c.applyTick(minute: 2)
-        let r = c.applyTick(minute: 3)
-        XCTAssertEqual(r.state.balanceSeconds, 120, "3 of 5 min used => 2 min remain")
-        XCTAssertFalse(r.shouldShield)
-        XCTAssertEqual(store.state.sessionStartBalanceSeconds, 300, "Session continues")
-    }
+    // MARK: endBlock / expireIfElapsed
 
-    func testTickReshieldsWhenBalanceDropsBelowOneMinute() {
+    func testEndBlockClearsExpiryAndReshields() {
         let store = InMemoryStore(
-            LedgerState(balanceSeconds: 180, isShielded: false, sessionStartBalanceSeconds: 180)
+            LedgerState(balanceSeconds: 120, isShielded: false,
+                        grantExpiresAt: t0.addingTimeInterval(300))
         )
-        let r = controller(store).applyTick(minute: 3) // exhausts the 3 min grant
-        XCTAssertEqual(r.state.balanceSeconds, 0)
-        XCTAssertTrue(r.shouldShield)
+        controller(store).endBlock()
+        XCTAssertNil(store.state.grantExpiresAt)
         XCTAssertTrue(store.state.isShielded)
-        XCTAssertNil(store.state.sessionStartBalanceSeconds, "Session ends on exhaustion")
+        XCTAssertEqual(store.state.balanceSeconds, 120, "Ending a block never touches the balance")
     }
 
-    func testTickReshieldsAtCapEvenIfBalanceRemains() {
-        // 30 min banked but capped at 19 events; tick 19 must re-shield so the
-        // app re-arms a fresh session for the remainder.
+    func testExpireIfElapsedReshieldsWhenDeadlinePassed() {
         let store = InMemoryStore(
-            LedgerState(balanceSeconds: 1800, isShielded: false, sessionStartBalanceSeconds: 1800)
+            LedgerState(balanceSeconds: 0, isShielded: false,
+                        grantExpiresAt: t0.addingTimeInterval(300))
         )
-        let r = controller(store).applyTick(minute: 19)
-        XCTAssertEqual(r.state.balanceSeconds, 1800 - 19 * 60) // 660s left
-        XCTAssertTrue(r.shouldShield, "Hitting the 19-event cap re-shields to re-arm")
-        XCTAssertNil(store.state.sessionStartBalanceSeconds)
+        let c = controller(store)
+        XCTAssertFalse(c.expireIfElapsed(now: t0.addingTimeInterval(299)), "Still inside the block")
+        XCTAssertFalse(store.state.isShielded)
+        XCTAssertTrue(c.expireIfElapsed(now: t0.addingTimeInterval(300)), "Deadline reached")
+        XCTAssertTrue(store.state.isShielded)
+        XCTAssertNil(store.state.grantExpiresAt)
     }
 
-    func testTickNeverGoesNegative() {
-        let store = InMemoryStore(
-            LedgerState(balanceSeconds: 120, isShielded: false, sessionStartBalanceSeconds: 120)
-        )
-        let r = controller(store).applyTick(minute: 5) // more than granted
-        XCTAssertEqual(r.state.balanceSeconds, 0)
-        XCTAssertTrue(r.shouldShield)
+    func testExpireIfElapsedNoopWithoutActiveBlock() {
+        let store = InMemoryStore(LedgerState(balanceSeconds: 600, isShielded: true))
+        XCTAssertFalse(controller(store).expireIfElapsed(now: t0))
+    }
+
+    func testMinutesRemainingRoundsUp() {
+        let s = LedgerState(grantExpiresAt: t0.addingTimeInterval(150)) // 2.5 min
+        XCTAssertEqual(s.minutesRemaining(now: t0), 3)
+        XCTAssertNil(LedgerState().minutesRemaining(now: t0), "No block => nil")
+        XCTAssertEqual(LedgerState(grantExpiresAt: t0).minutesRemaining(now: t0.addingTimeInterval(5)), 0,
+                       "Past expiry clamps to 0")
     }
 
     // MARK: setShielded

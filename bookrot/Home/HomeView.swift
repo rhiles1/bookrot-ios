@@ -13,6 +13,9 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     topBar
                     greetingBlock
+                    if AppConfig.screenTimeAvailable {
+                        UnlockCard(openRead: openRead, openSettings: openSettings)
+                    }
                     streakCard
                     passageCard
                     continueReading

@@ -18,7 +18,7 @@ final class BookrotKitTests: XCTestCase {
     func testLedgerCodableRoundTrip() throws {
         let state = LedgerState(balanceSeconds: 125,
                                 isShielded: false,
-                                sessionStartBalanceSeconds: 180,
+                                grantExpiresAt: Date(timeIntervalSince1970: 1_700_000_000),
                                 resetAtMidnight: true,
                                 lastResetDay: "2026-06-03")
         let data = try JSONEncoder().encode(state)
@@ -26,9 +26,8 @@ final class BookrotKitTests: XCTestCase {
         XCTAssertEqual(state, decoded)
     }
 
-    func testTickEventNameParsing() {
-        XCTAssertEqual(Identifiers.tickEventName(7), "tick.7")
-        XCTAssertEqual(Identifiers.minute(fromTickEventName: "tick.7"), 7)
-        XCTAssertNil(Identifiers.minute(fromTickEventName: "grant"))
+    func testBlockEventNameIsStable() {
+        XCTAssertEqual(Identifiers.blockEventName, "block")
+        XCTAssertEqual(Identifiers.grantActivityName, "grant")
     }
 }

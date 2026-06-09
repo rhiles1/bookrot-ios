@@ -39,8 +39,8 @@ struct ContentView: View {
             }
 
             Section("M2 manual controls") {
-                Button("Start grant session (unshield + arm)") {
-                    ScreenTimeController.startGrantSession(); refresh()
+                Button("Spend 15-min block (unshield)") {
+                    _ = ScreenTimeController.spend(minutes: ScreenTimeController.quickUnlockMinutes); refresh()
                 }
                 Button("Shield now") {
                     ScreenTimeController.shieldNow(); refresh()

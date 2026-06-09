@@ -8,15 +8,11 @@ public enum Identifiers {
     public static let shieldExtension = "talos.bookrot.bookrotShield"
     public static let shieldActionExtension = "talos.bookrot.bookrotShieldAction"
 
-    /// The single DeviceActivity monitoring session used for the burn-down loop (M2).
+    /// The single DeviceActivity monitoring session used for the prepaid-block
+    /// burn-down loop.
     public static let grantActivityName = "grant"
 
-    /// Pre-armed threshold event name for the k-th minute of a grant session (M2).
-    public static func tickEventName(_ minute: Int) -> String { "tick.\(minute)" }
-
-    /// Parses the minute index back out of a "tick.k" event name. Returns nil if it doesn't match.
-    public static func minute(fromTickEventName name: String) -> Int? {
-        guard name.hasPrefix("tick.") else { return nil }
-        return Int(name.dropFirst("tick.".count))
-    }
+    /// Usage-threshold event name for a sub-15-minute block (wall-clock blocks
+    /// >= 15 min use the schedule's interval end instead, so they need no event).
+    public static let blockEventName = "block"
 }

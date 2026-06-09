@@ -10,9 +10,10 @@ public struct LedgerState: Codable, Equatable {
     /// Whether the chosen apps are currently shielded.
     public var isShielded: Bool
 
-    /// Balance captured at the moment a grant (burn-down) session began. The
-    /// monitor recomputes balance from this rather than decrementing blindly.
-    public var sessionStartBalanceSeconds: Int?
+    /// Wall-clock end of the active prepaid unlock block. `nil` when no block is
+    /// running (apps shielded). The minutes are debited up front when a block
+    /// starts, so this is purely the re-shield deadline — the balance never drifts.
+    public var grantExpiresAt: Date?
 
     /// If true, the balance zeroes on the first foreground/interval of a new day.
     public var resetAtMidnight: Bool
@@ -22,12 +23,12 @@ public struct LedgerState: Codable, Equatable {
 
     public init(balanceSeconds: Int = 0,
                 isShielded: Bool = true,
-                sessionStartBalanceSeconds: Int? = nil,
+                grantExpiresAt: Date? = nil,
                 resetAtMidnight: Bool = false,
                 lastResetDay: String = "") {
         self.balanceSeconds = balanceSeconds
         self.isShielded = isShielded
-        self.sessionStartBalanceSeconds = sessionStartBalanceSeconds
+        self.grantExpiresAt = grantExpiresAt
         self.resetAtMidnight = resetAtMidnight
         self.lastResetDay = lastResetDay
     }
@@ -37,6 +38,15 @@ public struct LedgerState: Codable, Equatable {
 
     /// A grant is only possible when at least one full minute is banked.
     public var isSpendable: Bool { balanceSeconds >= 60 }
+
+    /// Whole minutes remaining in the active block (rounded up), or `nil` when
+    /// no block is running. Used by the UI to show "~X min left".
+    public func minutesRemaining(now: Date = Date()) -> Int? {
+        guard let expiry = grantExpiresAt else { return nil }
+        let secs = expiry.timeIntervalSince(now)
+        guard secs > 0 else { return 0 }
+        return Int((secs / 60).rounded(.up))
+    }
 
     /// Whole-minute balance for display, e.g. "0 min", "1 min", "15 min".
     /// The app shows whole minutes only — never an `mm:ss` clock.

@@ -180,7 +180,7 @@ struct SettingsView: View {
                         Button("Add 5 minutes") { vm.addMinutes(5) }
                         Button("Add 1 minute") { vm.addMinutes(1) }
                         Button("Set balance to 0", role: .destructive) { vm.zeroBalance() }
-                        Button("Start grant session (unshield + arm)") { vm.startGrantSession() }
+                        Button("Spend 15-min block (unshield)") { vm.spendQuickBlock() }
                         Button("Shield now") { vm.shieldNow() }
                         NavigationLink("App Group probe") { ContentView() }
                         Button("Replay onboarding", role: .destructive, action: replayOnboarding)
