@@ -118,7 +118,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Apps to block")
                 } footer: {
-                    Text("Tip: pick apps individually for reliable blocking. Whole categories like “Social” are defined by Apple and miss apps — e.g. Instagram and TikTok aren’t in “Social,” so add them by name. Your choice is private: bookrot only receives opaque tokens, never your app list.")
+                    Text("Pick the apps to lock until you've read enough to earn time. Your choice is private — bookrot only receives opaque tokens, never your app list.")
                 }
 
                 Section {

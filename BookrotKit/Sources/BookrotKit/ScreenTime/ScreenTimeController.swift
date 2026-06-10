@@ -83,61 +83,47 @@ public enum ScreenTimeController {
 
     // MARK: Prepaid block (burn-down)
 
-    /// The one-tap amount the block screen's primary button spends. 15 min is the
-    /// floor at which a true wall-clock `DeviceActivitySchedule` can re-shield.
-    public static let quickUnlockMinutes = 15
+    /// Smallest block iOS can re-lock reliably. A `DeviceActivitySchedule`
+    /// interval must be at least 15 minutes, and that wall-clock interval end is
+    /// the only dependable re-shield trigger — so every block is >= 15 min.
+    public static let minBlockMinutes = 15
 
-    /// Smallest wall-clock schedule iOS allows (minutes). Shorter blocks fall back
-    /// to a single usage-threshold event.
-    private static let minScheduleMinutes = 15
+    /// The one-tap amount the block screen's primary button spends.
+    public static let quickUnlockMinutes = minBlockMinutes
 
-    /// Spends a prepaid block of up to `requested` minutes: debits the minutes up
-    /// front, unshields, and arms exactly one re-shield trigger for that block:
+    /// Spends a prepaid block of up to `requested` minutes (minimum 15): debits
+    /// the minutes up front, unshields, and arms a one-shot
+    /// `DeviceActivitySchedule` ending `m` minutes from now. Its `intervalDidEnd`
+    /// is the wall-clock re-shield — far more reliable than usage-threshold
+    /// events. The ledger also records `grantExpiresAt` so `reconcile()` is a
+    /// fail-safe if the end event is missed.
     ///
-    /// - `>= 15 min` → a one-shot `DeviceActivitySchedule` ending `m` minutes from
-    ///   now (true wall-clock; re-shields on `intervalDidEnd`).
-    /// - `< 15 min`  → a single usage-threshold event at `m` minutes (iOS won't
-    ///   schedule a sub-15-min interval); re-shields on `eventDidReachThreshold`.
-    ///
-    /// Either way the ledger also records `grantExpiresAt`, so `reconcile()` is a
-    /// wall-clock fail-safe if the system event is missed. No-ops when nothing is
-    /// spendable or no apps are chosen.
+    /// Returns the minutes granted, or 0 when no apps are chosen or the balance
+    /// can't cover a full 15-minute block.
     @discardableResult
     public static func spend(minutes requested: Int) -> Int {
         let ledger = LedgerController()
         let sel = selection
-        let apps = sel.applicationTokens
-        let cats = sel.categoryTokens
-        let webs = sel.webDomainTokens
-        guard !apps.isEmpty || !cats.isEmpty || !webs.isEmpty else { return 0 }
+        guard !sel.applicationTokens.isEmpty || !sel.categoryTokens.isEmpty
+                || !sel.webDomainTokens.isEmpty else { return 0 }
+
+        let affordable = ledger.state.balanceSeconds / 60
+        let grant = min(requested, affordable)
+        guard grant >= minBlockMinutes else { return 0 }
 
         let now = Date()
-        guard let result = ledger.spend(minutes: requested, now: now) else { return 0 }
+        guard let result = ledger.spend(minutes: grant, now: now) else { return 0 }
         let m = result.minutes
 
         let center = DeviceActivityCenter()
         center.stopMonitoring([grantActivity])
         do {
-            if m >= minScheduleMinutes {
-                let cal = Calendar.current
-                let start = cal.dateComponents([.hour, .minute, .second], from: now)
-                let end = cal.dateComponents([.hour, .minute, .second],
-                                             from: now.addingTimeInterval(TimeInterval(m * 60)))
-                let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: false)
-                try center.startMonitoring(grantActivity, during: schedule)
-            } else {
-                let schedule = DeviceActivitySchedule(
-                    intervalStart: DateComponents(hour: 0, minute: 0),
-                    intervalEnd: DateComponents(hour: 23, minute: 59, second: 59),
-                    repeats: true
-                )
-                let event = DeviceActivityEvent(
-                    applications: apps, categories: cats, webDomains: webs,
-                    threshold: DateComponents(minute: m), includesPastActivity: false
-                )
-                try center.startMonitoring(grantActivity, during: schedule,
-                                           events: [DeviceActivityEvent.Name(Identifiers.blockEventName): event])
-            }
+            let cal = Calendar.current
+            let start = cal.dateComponents([.hour, .minute, .second], from: now)
+            let end = cal.dateComponents([.hour, .minute, .second],
+                                         from: now.addingTimeInterval(TimeInterval(m * 60)))
+            let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: false)
+            try center.startMonitoring(grantActivity, during: schedule)
             clearShield()
             return m
         } catch {

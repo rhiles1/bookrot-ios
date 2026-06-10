@@ -30,10 +30,9 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         let spendable = LedgerController().state.spendableMinutes
         let subtitleText: String
         let primaryText: String
-        if spendable >= 1 {
-            let grant = min(ScreenTimeController.quickUnlockMinutes, spendable)
+        if spendable >= ScreenTimeController.minBlockMinutes {
             subtitleText = "You've banked \(spendable) min. Unlock your apps now, or open bookrot to read more."
-            primaryText = "Unlock \(grant) min"
+            primaryText = "Unlock \(ScreenTimeController.quickUnlockMinutes) min"
         } else {
             let awaitingSecondPress = ShieldInteraction.awaitingSecondPress()
             subtitleText = awaitingSecondPress

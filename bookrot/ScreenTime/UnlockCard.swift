@@ -45,18 +45,24 @@ struct UnlockCard: View {
                      title: "Apps unlocked",
                      subtitle: rem > 0 ? "About \(rem) min left, then they lock again." : "Wrapping up this session…")
             actionButton("Lock now", style: .secondary, action: lockNow)
-        } else if balanceMinutes >= 1 {
+        } else if balanceMinutes >= Self.minBlock {
             stateRow(icon: "lock.fill", tint: OnboardingTheme.accent,
                      title: "Apps are locked",
                      subtitle: "\(balanceMinutes) min banked — spend some to unlock your apps.")
             actionButton("Unlock apps", style: .primary) { showSheet = true }
         } else {
+            let needed = Self.minBlock - balanceMinutes
             stateRow(icon: "lock.fill", tint: .secondary,
                      title: "Apps are locked",
-                     subtitle: "Read to bank minutes, then spend them to unlock your apps.")
+                     subtitle: balanceMinutes == 0
+                        ? "Read to bank at least \(Self.minBlock) min, then unlock your apps."
+                        : "\(balanceMinutes) min banked — read \(needed) more to reach the \(Self.minBlock)-min minimum.")
             actionButton("Read to earn", style: .secondary, action: openRead)
         }
     }
+
+    /// Minimum unlock block (mirrors `ScreenTimeController.minBlockMinutes`).
+    private static let minBlock = ScreenTimeController.minBlockMinutes
 
     private func stateRow(icon: String, tint: Color, title: String, subtitle: String) -> some View {
         HStack(spacing: 14) {
@@ -122,10 +128,11 @@ private struct SpendSheet: View {
     let onSpend: (Int) -> Void
     @Environment(\.dismiss) private var dismiss
 
-    private static let options = [1, 5, 10, 15, 30, 60]
+    private static let minBlock = ScreenTimeController.minBlockMinutes
+    private static let options = [15, 30, 60, 120]
 
     private var listed: [Int] { Self.options.filter { $0 <= maxMinutes } }
-    private var showAll: Bool { maxMinutes >= 1 && !Self.options.contains(maxMinutes) }
+    private var showAll: Bool { maxMinutes >= Self.minBlock && !Self.options.contains(maxMinutes) }
 
     var body: some View {
         NavigationStack {
@@ -138,7 +145,7 @@ private struct SpendSheet: View {
                         optionRow(minutes: maxMinutes, label: "All \(label(for: maxMinutes))")
                     }
                 } footer: {
-                    Text("Minutes are spent up front. Blocks of 15 minutes or more run on a timer; shorter blocks run while you use the apps. When the block ends, your apps lock again.")
+                    Text("Minutes are spent up front and run on a timer. When the block ends, your apps lock again. Minimum block is \(Self.minBlock) minutes.")
                 }
             }
             .navigationTitle("Unlock for…")
