@@ -1,6 +1,6 @@
 import Foundation
 
-/// A reading unit — the smallest tappable, creditable chunk. For the Bible this
+/// A reading unit — the smallest creditable chunk of text. For the Bible this
 /// is a verse; for prose it's a sentence-group near the BSB baseline length (M4).
 public struct ReadingUnit: Codable, Identifiable, Equatable, Sendable {
     public let id: String

@@ -18,8 +18,11 @@ struct TierCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tier.title).font(.headline)
                     Text(store.priceText(for: tier)).font(.subheadline).foregroundStyle(.secondary)
-                    if let sub = tier.subtitle {
-                        Text(sub).font(.caption).foregroundStyle(.tertiary)
+                    if let sub = subtitleText {
+                        Text(sub)
+                            .font(highlightsTrial ? .caption.weight(.semibold) : .caption)
+                            .foregroundStyle(highlightsTrial ? AnyShapeStyle(OnboardingTheme.accent)
+                                                             : AnyShapeStyle(.tertiary))
                     }
                 }
                 Spacer()
@@ -49,6 +52,18 @@ struct TierCard: View {
     private var badgeText: String? {
         if tier.hasFreeTrial, !store.showsFreeTrial(for: tier) { return nil }
         return tier.badge
+    }
+
+    /// The yearly card's trial line is the paywall's main hook: render it in the
+    /// accent color while the user is trial-eligible.
+    private var highlightsTrial: Bool {
+        tier.hasFreeTrial && store.showsFreeTrial(for: tier)
+    }
+
+    /// Swap the trial subtitle for a neutral line once the trial no longer applies.
+    private var subtitleText: String? {
+        if tier.hasFreeTrial, !store.showsFreeTrial(for: tier) { return "Best value" }
+        return tier.subtitle
     }
 }
 

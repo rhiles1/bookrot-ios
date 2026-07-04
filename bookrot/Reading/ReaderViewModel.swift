@@ -9,12 +9,17 @@ final class ReaderViewModel {
     private(set) var progress: ReadingProgress
     private(set) var balanceSeconds: Int
 
-    /// Set when the fast-tap guard trips; the view shows a "slow down" prompt.
-    var showComprehensionPrompt = false
+    /// Set when the scroll pace guard trips; the view shows a transient
+    /// "too fast to count" banner that auto-dismisses.
+    private(set) var showPaceWarning = false
 
     @ObservationIgnored private let ledger: LedgerController
-    @ObservationIgnored private var fastTap = FastTapGuard()
-    @ObservationIgnored private var earningPausedUntil: Date?
+    @ObservationIgnored private var pace = ScrollPaceGuard()
+    /// Units that have actually been visible on screen in the current chapter.
+    /// Only seen units can credit when they scroll off the top, so chapter
+    /// jumps and programmatic scrolls can't credit skipped text.
+    @ObservationIgnored private var seenUnitIDs: Set<String> = []
+    @ObservationIgnored private var paceWarningDismissTask: Task<Void, Never>?
 
     init(book: Book, ledger: LedgerController = LedgerController()) {
         self.book = book
@@ -49,24 +54,30 @@ final class ReaderViewModel {
 
     func isRead(_ unit: ReadingUnit) -> Bool { progress.isRead(unit.id) }
 
-    func tapUnit(_ unit: ReadingUnit) {
-        // Already read: tapping again un-selects it and reverses the credit.
-        if progress.isRead(unit.id) {
-            progress.readUnitIDs.remove(unit.id)
-            persistProgress()
-            balanceSeconds = ledger.debit(units: 1).balanceSeconds
-            ReadingStatsStore.remove(units: 1)
-            return
-        }
+    // MARK: Scroll-to-read earning
 
-        // Respect an active cooldown from a prior fast-tap trip.
-        if let until = earningPausedUntil, Date() < until { return }
-        earningPausedUntil = nil
+    /// The view reports a unit whenever it is visible in the reader viewport.
+    /// Only seen units are eligible to credit on their way off the top.
+    func unitBecameVisible(_ unit: ReadingUnit) {
+        seenUnitIDs.insert(unit.id)
+    }
 
-        // Comprehension guard: bursts beyond a human reading pace don't farm.
-        guard fastTap.registerTap() else {
-            showComprehensionPrompt = true
-            earningPausedUntil = Date().addingTimeInterval(5)
+    /// The view reports a unit scrolling fully off the top of the viewport.
+    /// If the user's pace is human (≤ 1500 wpm over the recent window), the
+    /// unit is marked read (highlight) and credits `secondsPerUnit`; otherwise
+    /// it stays unread and a "too fast to count" warning shows. Re-reading it
+    /// at normal pace later credits it normally.
+    func unitScrolledOffTop(_ unit: ReadingUnit) {
+        // Consume the seen flag: exactly one credit attempt per on-screen pass.
+        // The scroll view reports frames continuously, so without this a
+        // rejected unit sitting above the viewport would retry on every scroll
+        // tick and slowly self-credit as the pace window drains. After a
+        // rejection the unit must come back on screen (be re-read) first.
+        guard seenUnitIDs.remove(unit.id) != nil, !progress.isRead(unit.id) else { return }
+
+        let words = ScrollPaceGuard.wordCount(of: unit.text)
+        guard pace.registerRead(words: words) else {
+            triggerPaceWarning()
             return
         }
 
@@ -77,6 +88,16 @@ final class ReaderViewModel {
         ReadingStatsStore.record(units: 1)
         syncShield()
         autoAdvanceIfChapterComplete()
+    }
+
+    private func triggerPaceWarning() {
+        showPaceWarning = true
+        paceWarningDismissTask?.cancel()
+        paceWarningDismissTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled else { return }
+            self?.showPaceWarning = false
+        }
     }
 
     /// Reconciles the shield with the new balance (unshield + (re)arm once ≥ 1:00
@@ -98,33 +119,30 @@ final class ReaderViewModel {
         }
     }
 
-    func dismissComprehensionPrompt() {
-        showComprehensionPrompt = false
-        fastTap.reset()
-        earningPausedUntil = nil
-    }
-
     /// Clears all progress for this book so it can be read again from the start.
-    /// Mirrors un-selecting every read unit: the minutes earned from those units
-    /// are debited back (clamped at zero) so a restart can't be used to re-farm.
+    /// The minutes earned from the previously read units are debited back
+    /// (clamped at zero) so a restart can't be used to re-farm.
     func restart() {
         let count = progress.readUnitIDs.count
         if count > 0 { balanceSeconds = ledger.debit(units: count).balanceSeconds }
         progress.readUnitIDs.removeAll()
         progress.lastReadAt = nil
         chapterIndex = 0
+        resetScrollTracking()
         persistProgress()
     }
 
     func goNextChapter() {
         guard canGoNext else { return }
         chapterIndex += 1
+        resetScrollTracking()
         persistProgress()
     }
 
     func goPrevChapter() {
         guard canGoPrev else { return }
         chapterIndex -= 1
+        resetScrollTracking()
         persistProgress()
     }
 
@@ -132,7 +150,15 @@ final class ReaderViewModel {
     func goToChapter(_ index: Int) {
         guard index >= 0, index < book.chapters.count, index != chapterIndex else { return }
         chapterIndex = index
+        resetScrollTracking()
         persistProgress()
+    }
+
+    /// Any chapter change invalidates the seen-set: units of the new chapter
+    /// must be seen on screen before an off-top exit can credit them. The pace
+    /// window intentionally survives, so chapter-hopping can't reset the cap.
+    private func resetScrollTracking() {
+        seenUnitIDs.removeAll()
     }
 
     private func persistProgress() {

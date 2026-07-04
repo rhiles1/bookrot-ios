@@ -58,8 +58,10 @@ struct RootView: View {
     private var gated: Bool {
         guard AppConfig.hardPaywall, store.entitlementsLoaded, !store.isEntitled else { return false }
         #if DEBUG
-        // Until the local StoreKit config is attached to the scheme, no products
-        // load — don't lock the app out of testing in Debug builds.
+        // Debug hooks for simulator testing: `-skipPaywall 1` bypasses the gate,
+        // and when no products load (no StoreKit config / no network) we don't
+        // lock the app out of testing.
+        if UserDefaults.standard.bool(forKey: "skipPaywall") { return false }
         if store.products.isEmpty { return false }
         #endif
         return true

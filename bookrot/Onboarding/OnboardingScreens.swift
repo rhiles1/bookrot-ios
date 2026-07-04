@@ -209,7 +209,7 @@ struct WhatIsBookrotScreen: View {
                 Text("What is bookrot?")
                     .font(.system(size: 32, weight: .bold))
                     .appear(delay: 0.1)
-                Text("Tap passages as you read to bank screen-time minutes — then spend them on the apps you locked.")
+                Text("Just read — every passage you scroll past banks screen-time minutes to spend on the apps you locked.")
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
@@ -230,7 +230,7 @@ struct HowItWorksScreen: View {
             VStack(spacing: 20) {
                 InfoRow(icon: "text.book.closed.fill",
                         title: "Read a passage",
-                        text: "Short, tappable sections — read at your own pace.")
+                        text: "Read and scroll at your own pace — passages count as they go by.")
                     .appear(delay: 0.05)
                 InfoRow(icon: "plus.circle.fill",
                         title: "Bank the minutes",

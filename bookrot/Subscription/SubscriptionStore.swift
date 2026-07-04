@@ -9,10 +9,11 @@ import BookrotKit
 @Observable
 final class SubscriptionStore {
 
-    /// Loaded products, sorted in tier display order (yearly, monthly, lifetime).
+    /// Loaded products, sorted in tier display order (yearly, monthly).
     private(set) var products: [Product] = []
 
-    /// Product IDs the user is currently entitled to (active subs + lifetime).
+    /// Product IDs the user is currently entitled to. Any active entitlement
+    /// counts, including the legacy lifetime unlock no longer offered for sale.
     private(set) var purchasedProductIDs: Set<String> = []
 
     /// Intro-offer eligibility per product (the free trial only shows when true).
@@ -29,8 +30,7 @@ final class SubscriptionStore {
 
     static let productIDs = SubscriptionTier.allCases.map(\.productID)
 
-    /// Access is granted when the user holds any active subscription or the
-    /// lifetime unlock.
+    /// Access is granted when the user holds any active entitlement.
     var isEntitled: Bool { !purchasedProductIDs.isEmpty }
 
     /// Begin listening for transactions and load products + entitlements. Safe to
@@ -64,7 +64,6 @@ final class SubscriptionStore {
         switch tier {
         case .monthly: return "\(product.displayPrice) / month"
         case .yearly: return "\(product.displayPrice) / year"
-        case .lifetime: return "\(product.displayPrice) once"
         }
     }
 

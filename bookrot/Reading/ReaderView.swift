@@ -13,8 +13,9 @@ struct ReaderView: View {
     private let topBarHeight: CGFloat = 50
     private let bottomBarHeight: CGFloat = 64
 
-    /// Briefly false right after the view appears so the tap that navigated into
-    /// the reader can't leak through and mark a unit read.
+    /// Briefly false right after the view appears so the initial layout and the
+    /// resume auto-scroll can't register units as seen/read. Scroll-to-read
+    /// tracking only runs once this flips true.
     @State private var interactionReady = false
 
     /// One-shot: on the first appearance of the resumed chapter, scroll to where
@@ -26,6 +27,9 @@ struct ReaderView: View {
     @State private var dragOffset: CGFloat = 0
     /// Measured page width, used to drive snap animations from the arrows/menu.
     @State private var pageWidth: CGFloat = 0
+    /// Measured page height, used for scroll-to-read visibility math and to size
+    /// the end-of-chapter spacer so the last units can scroll off the top.
+    @State private var pageHeight: CGFloat = 0
     /// Far-left strip reserved for the system swipe-back (exit book) gesture, so a
     /// left-edge drag exits the book instead of changing chapter.
     private let edgeExitZone: CGFloat = 28
@@ -48,9 +52,10 @@ struct ReaderView: View {
         .toolbar(.hidden, for: .navigationBar, .tabBar)
         // Re-enable the system's interactive swipe-back (left edge → exit book).
         .background(InteractiveSwipeBack())
-        .overlay {
-            if vm.showComprehensionPrompt { comprehensionOverlay }
+        .overlay(alignment: .top) {
+            if vm.showPaceWarning { paceWarningBanner }
         }
+        .animation(OnboardingTheme.smooth, value: vm.showPaceWarning)
         .sheet(isPresented: $showSummary) {
             BookSummarySheet(book: vm.book) { vm.restart() }
         }
@@ -169,8 +174,9 @@ struct ReaderView: View {
             }
             .offset(x: -w + dragOffset)
             .simultaneousGesture(pagerDrag(width: w))
-            .onAppear { pageWidth = w }
+            .onAppear { pageWidth = w; pageHeight = geo.size.height }
             .onChange(of: w) { _, new in pageWidth = new }
+            .onChange(of: geo.size.height) { _, new in pageHeight = new }
         }
     }
 
@@ -196,13 +202,17 @@ struct ReaderView: View {
                         .padding(.top, 8)
                     ForEach(chapter.units) { unit in
                         UnitView(unit: unit, read: vm.isRead(unit),
-                                 bionic: bionicReading) {
-                            // Only the centered (current) chapter is tappable.
-                            guard interactionReady, index == vm.chapterIndex else { return }
-                            vm.tapUnit(unit)
-                        }
-                        .id(unit.id)
+                                 bionic: bionicReading)
+                            .id(unit.id)
+                            // Scroll-to-read: watch each unit's position in the
+                            // viewport; units credit as they scroll off the top.
+                            .onGeometryChange(for: CGRect.self) { geo in
+                                geo.frame(in: .scrollView)
+                            } action: { frame in
+                                handleUnitFrame(unit, frame: frame, index: index)
+                            }
                     }
+                    chapterFooter(index)
                 }
                 .padding(.horizontal, 20)
                 // Constant insets reserve room for the bars so the page sits clear
@@ -215,6 +225,42 @@ struct ReaderView: View {
             .onAppear { resumeIfNeeded(index: index, proxy: proxy) }
         }
         .id(index)
+    }
+
+    /// Feeds unit positions to the view model: a unit inside the viewport is
+    /// "seen"; a seen unit whose bottom edge passes above the top bar has been
+    /// read past and may credit. Only the centered (current) chapter tracks, and
+    /// only after the initial layout / resume auto-scroll has settled.
+    private func handleUnitFrame(_ unit: ReadingUnit, frame: CGRect, index: Int) {
+        guard interactionReady, index == vm.chapterIndex, pageHeight > 0 else { return }
+        if frame.maxY <= topBarHeight {
+            vm.unitScrolledOffTop(unit)
+        } else if frame.minY < pageHeight, frame.maxY > topBarHeight {
+            vm.unitBecameVisible(unit)
+        }
+    }
+
+    /// Tall end-of-chapter spacer so the final screenful of units can scroll off
+    /// the top (and be credited) before the scroll hits its end.
+    private func chapterFooter(_ index: Int) -> some View {
+        let isLastChapter = index == vm.book.chapters.count - 1
+        return VStack(spacing: 10) {
+            Text("❧")
+                .font(.title3)
+                .foregroundStyle(.tertiary)
+            Text(isLastChapter ? "The end" : "End of chapter")
+                .font(.footnote.smallCaps())
+                .foregroundStyle(.secondary)
+            if !isLastChapter {
+                Text("Keep scrolling to finish, or swipe for the next chapter.")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 40)
+        .frame(height: max(240, pageHeight - topBarHeight), alignment: .top)
     }
 
     /// On first showing the resumed chapter, jump (without animation) to the unit
@@ -348,23 +394,20 @@ struct ReaderView: View {
         .disabled(!enabled)
     }
 
-    private var comprehensionOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.4).ignoresSafeArea()
-            VStack(spacing: 16) {
-                Image(systemName: "exclamationmark.bubble.fill")
-                    .font(.largeTitle).foregroundStyle(OnboardingTheme.accent)
-                Text("Slow down").font(.title2.bold())
-                Text("Are you actually reading this? Earning is paused for a moment.")
-                    .multilineTextAlignment(.center).foregroundStyle(.secondary)
-                Button("Got it") { vm.dismissComprehensionPrompt() }
-                    .buttonStyle(.borderedProminent)
-            }
-            .padding(28)
-            .background(RoundedRectangle(cornerRadius: 20).fill(Color(.systemBackground)))
-            .padding(40)
+    /// Non-blocking toast shown while the pace guard is rejecting credits:
+    /// the user scrolled text off screen faster than a human could read it.
+    private var paceWarningBanner: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.bubble.fill")
+                .foregroundStyle(OnboardingTheme.accent)
+            Text("Too fast to count — slow down and it will.")
+                .font(.footnote.weight(.medium))
         }
-        .transition(.opacity)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(Capsule().fill(.regularMaterial))
+        .overlay(Capsule().strokeBorder(OnboardingTheme.accent.opacity(0.35)))
+        .padding(.top, topBarHeight + 10)
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 }
 
@@ -372,24 +415,20 @@ private struct UnitView: View {
     let unit: ReadingUnit
     let read: Bool
     let bionic: Bool
-    let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if let label = unit.label {
-                    Text(label).font(.caption2.weight(.bold))
-                        .foregroundStyle(OnboardingTheme.accent).baselineOffset(2)
-                }
-                unitText
-                    .font(.system(.body, design: .serif))
-                    .multilineTextAlignment(.leading)
-                    .foregroundStyle(read ? OnboardingTheme.accent : Color.primary)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if let label = unit.label {
+                Text(label).font(.caption2.weight(.bold))
+                    .foregroundStyle(OnboardingTheme.accent).baselineOffset(2)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 6).padding(.horizontal, 8)
+            unitText
+                .font(.system(.body, design: .serif))
+                .multilineTextAlignment(.leading)
+                .foregroundStyle(read ? OnboardingTheme.accent : Color.primary)
         }
-        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 6).padding(.horizontal, 8)
         .animation(OnboardingTheme.smooth, value: read)
     }
 

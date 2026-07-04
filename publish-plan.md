@@ -23,12 +23,11 @@ Wire real StoreKit 2 and enforce the paywall gate.
   (`AppConfig.hardPaywall = true`).
 - Wire paywall legal links to the eventual Privacy/Terms URLs (decide URL scheme now).
 
-**Confirmed v1 pricing:**
+**Confirmed v1 pricing** (updated: prices lowered, Lifetime dropped):
 | Product | Type | Price | Trial |
 |---|---|---|---|
-| `com.bookrot.monthly` | auto-renewable | $7.99 / month | — |
-| `com.bookrot.yearly` | auto-renewable | $49.99 / year | **7-day free trial** |
-| `com.bookrot.lifetime` | non-consumable | $99.99 once | — |
+| `com.bookrot.monthly` | auto-renewable | $2.99 / month | — |
+| `com.bookrot.yearly` | auto-renewable | $29.99 / year | **7-day free trial** |
 
 ---
 

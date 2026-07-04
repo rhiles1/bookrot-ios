@@ -41,30 +41,49 @@ final class ReadingTests: XCTestCase {
         XCTAssertNotEqual(loaded, p)
     }
 
-    func testFastTapGuardAllowsNormalPace() {
-        var guard0 = FastTapGuard(maxTaps: 4, window: 3)
+    func testScrollPaceGuardAllowsNormalPace() {
+        // 300 wpm reader: ~25-word units exiting every 5 seconds. Never flagged.
+        var guard0 = ScrollPaceGuard(maxWordsPerMinute: 1500, window: 10)
         let t0 = Date()
-        // 3 taps spaced 1s apart -> all allowed.
-        XCTAssertTrue(guard0.registerTap(at: t0))
-        XCTAssertTrue(guard0.registerTap(at: t0.addingTimeInterval(1)))
-        XCTAssertTrue(guard0.registerTap(at: t0.addingTimeInterval(2)))
+        for i in 0..<12 {
+            XCTAssertTrue(guard0.registerRead(words: 25, at: t0.addingTimeInterval(Double(i) * 5)))
+        }
     }
 
-    func testFastTapGuardTripsOnBurst() {
-        var guard0 = FastTapGuard(maxTaps: 4, window: 3)
+    func testScrollPaceGuardRejectsAboveCap() {
+        // Budget within a 10s window at 1500 wpm is 250 words.
+        var guard0 = ScrollPaceGuard(maxWordsPerMinute: 1500, window: 10)
         let t0 = Date()
-        for i in 0..<4 { XCTAssertTrue(guard0.registerTap(at: t0.addingTimeInterval(Double(i) * 0.1))) }
-        // 5th tap within the window exceeds maxTaps.
-        XCTAssertFalse(guard0.registerTap(at: t0.addingTimeInterval(0.5)))
+        XCTAssertEqual(guard0.windowBudgetWords, 250)
+        // A fast flick: ten 25-word units within one second exhausts the budget…
+        for i in 0..<10 {
+            XCTAssertTrue(guard0.registerRead(words: 25, at: t0.addingTimeInterval(Double(i) * 0.1)))
+        }
+        // …so the 11th is rejected (would exceed 1500 wpm over the window).
+        XCTAssertFalse(guard0.registerRead(words: 25, at: t0.addingTimeInterval(1.1)))
     }
 
-    func testFastTapGuardWindowSlides() {
-        var guard0 = FastTapGuard(maxTaps: 2, window: 3)
+    func testScrollPaceGuardRecoversAfterSlowingDown() {
+        var guard0 = ScrollPaceGuard(maxWordsPerMinute: 1500, window: 10)
         let t0 = Date()
-        XCTAssertTrue(guard0.registerTap(at: t0))
-        XCTAssertTrue(guard0.registerTap(at: t0.addingTimeInterval(0.1)))
-        XCTAssertFalse(guard0.registerTap(at: t0.addingTimeInterval(0.2)))
-        // After the window passes, old taps drop out and tapping is allowed again.
-        XCTAssertTrue(guard0.registerTap(at: t0.addingTimeInterval(4)))
+        XCTAssertTrue(guard0.registerRead(words: 250, at: t0))
+        XCTAssertFalse(guard0.registerRead(words: 25, at: t0.addingTimeInterval(1)))
+        // Once the burst slides out of the window, crediting resumes.
+        XCTAssertTrue(guard0.registerRead(words: 25, at: t0.addingTimeInterval(11)))
+    }
+
+    func testScrollPaceGuardRejectedReadsAreNotRecorded() {
+        var guard0 = ScrollPaceGuard(maxWordsPerMinute: 1500, window: 10)
+        let t0 = Date()
+        XCTAssertTrue(guard0.registerRead(words: 240, at: t0))
+        // Rejected (240 + 20 > 250) but not recorded…
+        XCTAssertFalse(guard0.registerRead(words: 20, at: t0.addingTimeInterval(0.5)))
+        // …so a smaller unit that fits the remaining budget still credits.
+        XCTAssertTrue(guard0.registerRead(words: 10, at: t0.addingTimeInterval(1)))
+    }
+
+    func testScrollPaceGuardWordCount() {
+        XCTAssertEqual(ScrollPaceGuard.wordCount(of: "one two  three\nfour"), 4)
+        XCTAssertEqual(ScrollPaceGuard.wordCount(of: ""), 0)
     }
 }

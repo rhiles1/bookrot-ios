@@ -1,12 +1,11 @@
 import Foundation
 
-/// The subscription levels shown on the paywall. v1 mock for the onboarding
-/// paywall; real StoreKit products are wired in M7. Identifiers match the
-/// planned product IDs so M7 can map directly.
+/// The subscription levels shown on the paywall. Identifiers match the App
+/// Store Connect product IDs. v1 sells two auto-renewables: yearly (with a
+/// 7-day free trial) and monthly.
 public enum SubscriptionTier: String, CaseIterable, Codable, Identifiable, Sendable {
     case yearly
     case monthly
-    case lifetime
 
     public var id: String { rawValue }
 
@@ -14,7 +13,6 @@ public enum SubscriptionTier: String, CaseIterable, Codable, Identifiable, Senda
         switch self {
         case .yearly: return "com.bookrot.yearly"
         case .monthly: return "com.bookrot.monthly"
-        case .lifetime: return "com.bookrot.lifetime"
         }
     }
 
@@ -22,7 +20,6 @@ public enum SubscriptionTier: String, CaseIterable, Codable, Identifiable, Senda
         switch self {
         case .yearly: return "Yearly"
         case .monthly: return "Monthly"
-        case .lifetime: return "Lifetime"
         }
     }
 
@@ -30,18 +27,16 @@ public enum SubscriptionTier: String, CaseIterable, Codable, Identifiable, Senda
     /// localized price comes from the `Product` at runtime.
     public var priceText: String {
         switch self {
-        case .yearly: return "$49.99 / year"
-        case .monthly: return "$7.99 / month"
-        case .lifetime: return "$99.99 once"
+        case .yearly: return "$29.99 / year"
+        case .monthly: return "$2.99 / month"
         }
     }
 
-    /// Short secondary line (e.g. effective monthly cost) for richer cards.
+    /// Short secondary line (e.g. trial terms) for richer cards.
     public var subtitle: String? {
         switch self {
-        case .yearly: return "7-day free trial, then $49.99/yr"
+        case .yearly: return "7-day free trial, then $29.99/yr"
         case .monthly: return "Flexible, cancel anytime"
-        case .lifetime: return "Pay once, yours forever"
         }
     }
 
@@ -50,7 +45,6 @@ public enum SubscriptionTier: String, CaseIterable, Codable, Identifiable, Senda
         switch self {
         case .yearly: return "7 DAYS FREE"
         case .monthly: return nil
-        case .lifetime: return "BEST VALUE"
         }
     }
 

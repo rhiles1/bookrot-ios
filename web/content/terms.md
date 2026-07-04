@@ -23,13 +23,11 @@ unsupported devices or configurations.
 
 ## 3. Subscriptions and purchases
 
-bookrot offers auto-renewable subscriptions and a one-time lifetime purchase via
-Apple In-App Purchase:
+bookrot offers auto-renewable subscriptions via Apple In-App Purchase:
 
 - **Monthly** — billed every month.
 - **Yearly** — billed every year, including a **7-day free trial** for new
   subscribers.
-- **Lifetime** — a one-time, non-consumable purchase.
 
 Prices are shown in the App in your local currency. Payment is charged to your
 Apple Account at confirmation of purchase. **Auto-renewable subscriptions renew

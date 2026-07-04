@@ -54,7 +54,7 @@ push server and do not collect notification data.
 
 ## Purchases
 
-bookrot offers subscriptions and a one-time lifetime purchase through Apple's
+bookrot offers subscriptions through Apple's
 In-App Purchase system. **Apple** processes your payment and manages your
 subscription; we do not receive your payment card details. Apple's handling of
 your purchase information is governed by Apple's privacy policy.
