@@ -9,9 +9,19 @@ final class ReaderViewModel {
     private(set) var progress: ReadingProgress
     private(set) var balanceSeconds: Int
 
-    /// Set when the scroll pace guard trips; the view shows a transient
-    /// "too fast to count" banner that auto-dismisses.
+    /// Set when the scroll pace guard trips; the view shows a dismissible
+    /// "too fast to count" card. Repeat trips keep it alive; it self-dismisses
+    /// after `paceWarningDuration` of quiet.
     private(set) var showPaceWarning = false
+
+    /// Unit ID the reader view should scroll to (set by "back to where I left
+    /// off"; consumed by the view once the scroll is issued).
+    private(set) var pendingScrollTarget: String?
+
+    /// True while the first unread unit sits fully above the viewport — i.e.
+    /// there is uncounted text stranded above the reading position. Drives the
+    /// floating resume chip.
+    private(set) var unreadTextAbove = false
 
     @ObservationIgnored private let ledger: LedgerController
     @ObservationIgnored private var pace = ScrollPaceGuard()
@@ -20,6 +30,12 @@ final class ReaderViewModel {
     /// jumps and programmatic scrolls can't credit skipped text.
     @ObservationIgnored private var seenUnitIDs: Set<String> = []
     @ObservationIgnored private var paceWarningDismissTask: Task<Void, Never>?
+    /// Cached ID of the current chapter's first unread unit, so the per-frame
+    /// position reports from the view are an O(1) compare. Recomputed on
+    /// credit, chapter change, and restart.
+    @ObservationIgnored private var firstUnreadID: String?
+
+    private let paceWarningDuration: Duration = .seconds(8)
 
     init(book: Book, ledger: LedgerController = LedgerController()) {
         self.book = book
@@ -28,6 +44,13 @@ final class ReaderViewModel {
         self.progress = saved
         self.chapterIndex = min(saved.lastChapterIndex, max(0, book.chapters.count - 1))
         self.balanceSeconds = ledger.state.balanceSeconds
+        #if DEBUG
+        // Dev hook: `-paceWPMOverride N` launch arg tightens the pace cap so the
+        // too-fast flow can be exercised at automation speeds.
+        let wpmOverride = UserDefaults.standard.integer(forKey: "paceWPMOverride")
+        if wpmOverride > 0 { pace = ScrollPaceGuard(maxWordsPerMinute: wpmOverride) }
+        #endif
+        recomputeFirstUnread()
     }
 
     var chapter: Chapter { book.chapters[chapterIndex] }
@@ -86,18 +109,52 @@ final class ReaderViewModel {
         persistProgress()
         balanceSeconds = ledger.credit(units: 1).balanceSeconds
         ReadingStatsStore.record(units: 1)
+        recomputeFirstUnread()
         syncShield()
         autoAdvanceIfChapterComplete()
     }
 
+    /// The view reports each unit's viewport position as frames change. Only
+    /// the first unread unit matters here: when it sits above the viewport,
+    /// there is uncounted text stranded above the reading position.
+    func reportPosition(of unit: ReadingUnit, isAboveViewport: Bool) {
+        guard unit.id == firstUnreadID else { return }
+        if unreadTextAbove != isAboveViewport { unreadTextAbove = isAboveViewport }
+    }
+
+    /// Scrolls the reader back to the first unread unit ("back to where I left
+    /// off"). The view consumes `pendingScrollTarget` and performs the scroll.
+    func jumpToFirstUnread() {
+        guard let id = firstUnreadID else { return }
+        pendingScrollTarget = id
+        dismissPaceWarning()
+    }
+
+    /// Called by the view once the pending scroll has been issued.
+    func consumeScrollTarget() {
+        pendingScrollTarget = nil
+    }
+
+    func dismissPaceWarning() {
+        paceWarningDismissTask?.cancel()
+        showPaceWarning = false
+    }
+
     private func triggerPaceWarning() {
         showPaceWarning = true
+        // Debounce: every rejection while the card is up restarts the clock,
+        // so a burst shows one card that stays until things quiet down.
         paceWarningDismissTask?.cancel()
-        paceWarningDismissTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(2.5))
+        paceWarningDismissTask = Task { @MainActor [weak self, paceWarningDuration] in
+            try? await Task.sleep(for: paceWarningDuration)
             guard !Task.isCancelled else { return }
             self?.showPaceWarning = false
         }
+    }
+
+    private func recomputeFirstUnread() {
+        firstUnreadID = chapter.units.first { !progress.isRead($0.id) }?.id
+        if firstUnreadID == nil { unreadTextAbove = false }
     }
 
     /// Reconciles the shield with the new balance (unshield + (re)arm once ≥ 1:00
@@ -159,6 +216,9 @@ final class ReaderViewModel {
     /// window intentionally survives, so chapter-hopping can't reset the cap.
     private func resetScrollTracking() {
         seenUnitIDs.removeAll()
+        pendingScrollTarget = nil
+        unreadTextAbove = false
+        recomputeFirstUnread()
     }
 
     private func persistProgress() {
