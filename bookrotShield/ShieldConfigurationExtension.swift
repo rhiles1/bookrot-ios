@@ -24,22 +24,15 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         let icon = UIImage(systemName: "book.closed.fill")?
             .withTintColor(.white, renderingMode: .alwaysOriginal)
 
-        // If the user has banked minutes, the primary button spends a block right
-        // here (one tap). With nothing banked it falls back to the two-step nudge
-        // toward opening bookrot to read.
-        let spendable = LedgerController().state.spendableMinutes
-        let subtitleText: String
-        let primaryText: String
-        if spendable >= ScreenTimeController.minBlockMinutes {
-            subtitleText = "You've banked \(spendable) min. Unlock your apps now, or open bookrot to read more."
-            primaryText = "Unlock \(ScreenTimeController.quickUnlockMinutes) min"
-        } else {
-            let awaitingSecondPress = ShieldInteraction.awaitingSecondPress()
-            subtitleText = awaitingSecondPress
-                ? "We sent you a reminder — tap it to open bookrot. Press again to close this app."
-                : "Open bookrot and read to earn time for this app."
-            primaryText = awaitingSecondPress ? "Close app" : "Open bookrot"
-        }
+        // The primary button nudges the user into bookrot (it can't launch the app
+        // directly): first press posts a reminder and keeps the shield up; a
+        // second press closes to the Home Screen. Unlocking happens inside
+        // bookrot, so the shield never spends minutes itself.
+        let awaitingSecondPress = ShieldInteraction.awaitingSecondPress()
+        let subtitleText = awaitingSecondPress
+            ? "We sent you a reminder — tap it to open bookrot. Press again to close this app."
+            : "Open bookrot and read to earn time for this app."
+        let primaryText = awaitingSecondPress ? "Close app" : "Open bookrot"
 
         return ShieldConfiguration(
             backgroundBlurStyle: nil,

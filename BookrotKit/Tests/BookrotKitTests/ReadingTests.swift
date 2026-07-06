@@ -22,6 +22,29 @@ final class ReadingTests: XCTestCase {
         XCTAssertEqual(book, decoded)
     }
 
+    func testReadingUnitParagraphFlagRoundTrips() throws {
+        let start = ReadingUnit(id: "u1", text: "Opening line.", startsParagraph: true)
+        let cont = ReadingUnit(id: "u2", text: "Same paragraph.")
+        let encoder = JSONEncoder()
+        let startJSON = String(data: try encoder.encode(start), encoding: .utf8)!
+        let contJSON = String(data: try encoder.encode(cont), encoding: .utf8)!
+        // Paragraph starts carry the compact "p" flag; mid-paragraph units omit it.
+        XCTAssertTrue(startJSON.contains("\"p\":true"))
+        XCTAssertFalse(contJSON.contains("\"p\""))
+        // Round trip preserves the flag.
+        let decoder = JSONDecoder()
+        XCTAssertTrue(try decoder.decode(ReadingUnit.self, from: Data(startJSON.utf8)).startsParagraph)
+        XCTAssertFalse(try decoder.decode(ReadingUnit.self, from: Data(contJSON.utf8)).startsParagraph)
+    }
+
+    func testReadingUnitDecodesLegacyJSONWithoutParagraphFlag() throws {
+        // Data predating the flag decodes with startsParagraph == false.
+        let legacy = Data(#"{"id":"u1","text":"Hello"}"#.utf8)
+        let unit = try JSONDecoder().decode(ReadingUnit.self, from: legacy)
+        XCTAssertFalse(unit.startsParagraph)
+        XCTAssertEqual(unit.text, "Hello")
+    }
+
     func testReadingProgressTracksReadUnits() {
         var p = ReadingProgress()
         XCTAssertFalse(p.isRead("u1"))

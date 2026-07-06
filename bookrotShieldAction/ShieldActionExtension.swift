@@ -31,13 +31,11 @@ class ShieldActionExtension: ShieldActionDelegate {
     private func respond(to action: ShieldAction, completionHandler: @escaping (ShieldActionResponse) -> Void) {
         switch action {
         case .primaryButtonPressed:
-            // If minutes are banked, spend a quick block right here and let the
-            // user back in (they reopen the now-unshielded app). Otherwise fall
-            // back to the two-step nudge toward reading in bookrot.
-            if ScreenTimeController.spend(minutes: ScreenTimeController.quickUnlockMinutes) > 0 {
-                completionHandler(.close)
-                return
-            }
+            // The shield can't launch bookrot directly, so nudge the user there:
+            // first press posts a notification (tapping it opens bookrot to read
+            // and unlock) and keeps the shield up; a second press within the
+            // window returns them to the Home Screen. Unlocking happens inside
+            // bookrot (the UnlockCard), never on the shield itself.
             switch ShieldInteraction.registerPrimaryPress() {
             case .nudge:
                 postReminder()

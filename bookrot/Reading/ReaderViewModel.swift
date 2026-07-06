@@ -29,11 +29,14 @@ final class ReaderViewModel {
     /// Only seen units can credit when they scroll off the top, so chapter
     /// jumps and programmatic scrolls can't credit skipped text.
     @ObservationIgnored private var seenUnitIDs: Set<String> = []
+    /// Fast id → unit lookup for the current chapter (rebuilt on chapter change),
+    /// so crediting a unit by id during a fast scroll burst stays O(1).
+    @ObservationIgnored private var unitByID: [String: ReadingUnit] = [:]
     @ObservationIgnored private var paceWarningDismissTask: Task<Void, Never>?
-    /// Cached ID of the current chapter's first unread unit, so the per-frame
-    /// position reports from the view are an O(1) compare. Recomputed on
+    /// ID of the current chapter's first unread unit. The reader reads this to
+    /// decide whether uncounted text sits above the viewport. Recomputed on
     /// credit, chapter change, and restart.
-    @ObservationIgnored private var firstUnreadID: String?
+    @ObservationIgnored private(set) var firstUnreadID: String?
 
     private let paceWarningDuration: Duration = .seconds(8)
 
@@ -50,7 +53,7 @@ final class ReaderViewModel {
         let wpmOverride = UserDefaults.standard.integer(forKey: "paceWPMOverride")
         if wpmOverride > 0 { pace = ScrollPaceGuard(maxWordsPerMinute: wpmOverride) }
         #endif
-        recomputeFirstUnread()
+        indexChapter()
     }
 
     var chapter: Chapter { book.chapters[chapterIndex] }
@@ -75,28 +78,37 @@ final class ReaderViewModel {
     /// Whole-minute display of the running balance, e.g. "15 minutes".
     var balanceText: String { LedgerState.minutesText(balanceSeconds / 60) }
 
+    /// Fraction (0…1) of the current chapter's units that have been read, driving
+    /// the reader's slim progress bar (replaces the in-text read highlight).
+    var chapterProgress: Double {
+        let u = chapter.units
+        guard !u.isEmpty else { return 0 }
+        let read = u.reduce(into: 0) { if progress.isRead($1.id) { $0 += 1 } }
+        return Double(read) / Double(u.count)
+    }
+
     func isRead(_ unit: ReadingUnit) -> Bool { progress.isRead(unit.id) }
 
     // MARK: Scroll-to-read earning
 
-    /// The view reports a unit whenever it is visible in the reader viewport.
-    /// Only seen units are eligible to credit on their way off the top.
-    func unitBecameVisible(_ unit: ReadingUnit) {
-        seenUnitIDs.insert(unit.id)
+    /// The view reports a unit (by id) whenever it is visible in the reader
+    /// viewport. Only seen units are eligible to credit on their way off the top.
+    func unitBecameVisible(_ unitID: String) {
+        seenUnitIDs.insert(unitID)
     }
 
-    /// The view reports a unit scrolling fully off the top of the viewport.
-    /// If the user's pace is human (≤ 1500 wpm over the recent window), the
-    /// unit is marked read (highlight) and credits `secondsPerUnit`; otherwise
-    /// it stays unread and a "too fast to count" warning shows. Re-reading it
-    /// at normal pace later credits it normally.
-    func unitScrolledOffTop(_ unit: ReadingUnit) {
+    /// The view reports a unit (by id) scrolling fully off the top of the
+    /// viewport. If the user's pace is human (≤ 1500 wpm over the recent window),
+    /// the unit is marked read (highlight) and credits `secondsPerUnit`;
+    /// otherwise it stays unread and a "too fast to count" warning shows.
+    /// Re-reading it at normal pace later credits it normally.
+    func unitScrolledOffTop(_ unitID: String) {
         // Consume the seen flag: exactly one credit attempt per on-screen pass.
-        // The scroll view reports frames continuously, so without this a
-        // rejected unit sitting above the viewport would retry on every scroll
-        // tick and slowly self-credit as the pace window drains. After a
-        // rejection the unit must come back on screen (be re-read) first.
-        guard seenUnitIDs.remove(unit.id) != nil, !progress.isRead(unit.id) else { return }
+        // A unit lingering above the top would otherwise retry every scroll tick
+        // and slowly self-credit as the pace window drains; after a rejection it
+        // must come back on screen (be re-read) first.
+        guard seenUnitIDs.remove(unitID) != nil, !progress.isRead(unitID),
+              let unit = unitByID[unitID] else { return }
 
         let words = ScrollPaceGuard.wordCount(of: unit.text)
         guard pace.registerRead(words: words) else {
@@ -104,7 +116,7 @@ final class ReaderViewModel {
             return
         }
 
-        progress.readUnitIDs.insert(unit.id)
+        progress.readUnitIDs.insert(unitID)
         progress.lastReadAt = Date()
         persistProgress()
         balanceSeconds = ledger.credit(units: 1).balanceSeconds
@@ -114,12 +126,13 @@ final class ReaderViewModel {
         autoAdvanceIfChapterComplete()
     }
 
-    /// The view reports each unit's viewport position as frames change. Only
-    /// the first unread unit matters here: when it sits above the viewport,
-    /// there is uncounted text stranded above the reading position.
-    func reportPosition(of unit: ReadingUnit, isAboveViewport: Bool) {
-        guard unit.id == firstUnreadID else { return }
-        if unreadTextAbove != isAboveViewport { unreadTextAbove = isAboveViewport }
+    /// The reader reports, each scroll, whether the first unread unit has
+    /// scrolled above the viewport — i.e. there is uncounted text stranded above
+    /// the reading position (drives the resume chip). No first-unread unit
+    /// (chapter complete) always resolves to false.
+    func reportUnreadTextAbove(_ above: Bool) {
+        let v = (firstUnreadID != nil) && above
+        if unreadTextAbove != v { unreadTextAbove = v }
     }
 
     /// Scrolls the reader back to the first unread unit ("back to where I left
@@ -155,6 +168,13 @@ final class ReaderViewModel {
     private func recomputeFirstUnread() {
         firstUnreadID = chapter.units.first { !progress.isRead($0.id) }?.id
         if firstUnreadID == nil { unreadTextAbove = false }
+    }
+
+    /// Rebuilds the id → unit lookup and first-unread cache for the current
+    /// chapter. Called on init and every chapter change.
+    private func indexChapter() {
+        unitByID = Dictionary(uniqueKeysWithValues: chapter.units.map { ($0.id, $0) })
+        recomputeFirstUnread()
     }
 
     /// Reconciles the shield with the new balance (unshield + (re)arm once ≥ 1:00
@@ -218,7 +238,7 @@ final class ReaderViewModel {
         seenUnitIDs.removeAll()
         pendingScrollTarget = nil
         unreadTextAbove = false
-        recomputeFirstUnread()
+        indexChapter()
     }
 
     private func persistProgress() {

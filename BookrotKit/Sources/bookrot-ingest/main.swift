@@ -147,12 +147,17 @@ func makeUnits(body: String, target: Int, idPrefix: String) -> [ReadingUnit] {
     let limit = Double(target) * 1.4
     var units: [ReadingUnit] = []
     var index = 1
+    // Set at the top of each source paragraph; consumed by the first unit that
+    // actually flushes within it, so the reader can render real paragraphs.
+    var pendingParagraphStart = false
 
     func flush(_ buffer: inout String) {
         let text = collapseWhitespace(stripInlineMarkup(buffer))
         buffer = ""
         guard !text.isEmpty else { return }
-        units.append(ReadingUnit(id: "\(idPrefix)/\(index)", text: text))
+        units.append(ReadingUnit(id: "\(idPrefix)/\(index)", text: text,
+                                 startsParagraph: pendingParagraphStart))
+        pendingParagraphStart = false
         index += 1
     }
 
@@ -160,6 +165,7 @@ func makeUnits(body: String, target: Int, idPrefix: String) -> [ReadingUnit] {
     for para in paragraphs {
         let text = collapseWhitespace(para)
         guard !text.isEmpty else { continue }
+        pendingParagraphStart = true
         var buffer = ""
         var bufferWords = 0
         for sentence in sentences(text) {
@@ -181,12 +187,19 @@ func makeUnits(body: String, target: Int, idPrefix: String) -> [ReadingUnit] {
 /// with a short backoff.
 var lastLoadWasDownload = false
 
+/// Normalizes line endings to `\n`. Gutenberg sources are CRLF, so paragraph
+/// boundaries appear as `\r\n\r\n`; without this, blank-line paragraph splits
+/// (and thus `startsParagraph`) never fire.
+func normalizeNewlines(_ s: String) -> String {
+    s.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+}
+
 func loadText(entry: CatalogEntry) -> String? {
     lastLoadWasDownload = false
     let cacheName = entry.cache ?? "pg\(entry.gutenbergId ?? 0).txt"
     let cachePath = "\(cacheDir)/\(cacheName)"
     if let data = fm.contents(atPath: cachePath), let s = String(data: data, encoding: .utf8) {
-        return s
+        return normalizeNewlines(s)
     }
     let urlString: String
     if let u = entry.url { urlString = u }
@@ -199,7 +212,7 @@ func loadText(entry: CatalogEntry) -> String? {
             try? fm.createDirectory(atPath: cacheDir, withIntermediateDirectories: true)
             try? data.write(to: URL(fileURLWithPath: cachePath))
             lastLoadWasDownload = true
-            return String(decoding: data, as: UTF8.self)
+            return normalizeNewlines(String(decoding: data, as: UTF8.self))
         }
         if attempt < 3 { Thread.sleep(forTimeInterval: Double(attempt) * 1.5) }
     }
@@ -412,7 +425,8 @@ func ingestBible(_ entry: CatalogEntry) -> BibleResult? {
             curKey = key
             curTitle = key
         }
-        curUnits.append(ReadingUnit(id: "\(entry.slug)/\(slugify(key))/\(verse)", label: verse, text: verseText))
+        curUnits.append(ReadingUnit(id: "\(entry.slug)/\(slugify(key))/\(verse)", label: verse, text: verseText,
+                                    startsParagraph: true))
         totalWords += wordCount(verseText)
         verseCount += 1
     }

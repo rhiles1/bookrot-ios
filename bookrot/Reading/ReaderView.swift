@@ -18,18 +18,15 @@ struct ReaderView: View {
     /// tracking only runs once this flips true.
     @State private var interactionReady = false
 
-    /// One-shot: on the first appearance of the resumed chapter, scroll to where
-    /// the user left off. Chapter changes after that start at the top.
-    @State private var didInitialScroll = false
+    /// First-unread unit of the chapter the book opened on, captured once so the
+    /// reader resumes there without re-triggering when navigating chapters.
+    private let initialResumeID: String?
 
     // MARK: Chapter pager (Snapchat-style interactive drag)
     /// Live horizontal drag translation of the chapter pager.
     @State private var dragOffset: CGFloat = 0
     /// Measured page width, used to drive snap animations from the arrows/menu.
     @State private var pageWidth: CGFloat = 0
-    /// Measured page height, used for scroll-to-read visibility math and to size
-    /// the end-of-chapter spacer so the last units can scroll off the top.
-    @State private var pageHeight: CGFloat = 0
     /// Far-left strip reserved for the system swipe-back (exit book) gesture, so a
     /// left-edge drag exits the book instead of changing chapter.
     private let edgeExitZone: CGFloat = 28
@@ -37,7 +34,9 @@ struct ReaderView: View {
     private let swipeCommitFraction: CGFloat = 0.28
 
     init(book: Book) {
-        _vm = State(wrappedValue: ReaderViewModel(book: book))
+        let model = ReaderViewModel(book: book)
+        _vm = State(wrappedValue: model)
+        initialResumeID = model.resumeUnitID
     }
 
     var body: some View {
@@ -100,7 +99,8 @@ struct ReaderView: View {
         .padding(.horizontal, 10)
         .frame(height: topBarHeight)
         .frame(maxWidth: .infinity)
-        .background(.bar)
+        // Extend the bar under the status bar so scrolling text never shows above it.
+        .background(.bar, ignoresSafeAreaEdges: .top)
     }
 
     private var readerMenu: some View {
@@ -179,9 +179,8 @@ struct ReaderView: View {
             }
             .offset(x: -w + dragOffset)
             .simultaneousGesture(pagerDrag(width: w))
-            .onAppear { pageWidth = w; pageHeight = geo.size.height }
+            .onAppear { pageWidth = w }
             .onChange(of: w) { _, new in pageWidth = new }
-            .onChange(of: geo.size.height) { _, new in pageHeight = new }
         }
     }
 
@@ -199,99 +198,25 @@ struct ReaderView: View {
 
     private func chapterPage(_ index: Int) -> some View {
         let chapter = vm.book.chapters[index]
-        return ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(chapter.title)
-                        .font(.system(.title2, design: .serif).weight(.bold))
-                        .padding(.top, 8)
-                    ForEach(chapter.units) { unit in
-                        UnitView(unit: unit, read: vm.isRead(unit),
-                                 bionic: bionicReading)
-                            .id(unit.id)
-                            // Scroll-to-read: watch each unit's position in the
-                            // viewport; units credit as they scroll off the top.
-                            .onGeometryChange(for: CGRect.self) { geo in
-                                geo.frame(in: .scrollView)
-                            } action: { frame in
-                                handleUnitFrame(unit, frame: frame, index: index)
-                            }
-                    }
-                    chapterFooter(index)
-                }
-                .padding(.horizontal, 20)
-                // Constant insets reserve room for the bars so the page sits clear
-                // of them.
-                .padding(.top, topBarHeight + 8)
-                .padding(.bottom, bottomBarHeight + 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollIndicators(.hidden)
-            .onAppear { resumeIfNeeded(index: index, proxy: proxy) }
-            // "Back to where I left off": animate to the first unread unit,
-            // placed just below the top bar like the resume scroll.
-            .onChange(of: vm.pendingScrollTarget) { _, target in
-                guard let target, index == vm.chapterIndex else { return }
-                withAnimation(.easeInOut(duration: 0.45)) {
-                    proxy.scrollTo(target, anchor: UnitPoint(x: 0.5, y: 0.12))
-                }
-                vm.consumeScrollTarget()
-            }
-        }
+        let active = index == vm.chapterIndex
+        return ChapterTextView(
+            units: chapter.units,
+            title: chapter.title,
+            bionic: bionicReading,
+            isActive: active,
+            interactionReady: interactionReady,
+            topInset: topBarHeight,
+            bottomInset: bottomBarHeight,
+            resumeUnitID: active ? initialResumeID : nil,
+            scrollTarget: active ? vm.pendingScrollTarget : nil,
+            firstUnreadID: { vm.firstUnreadID },
+            onVisible: { vm.unitBecameVisible($0) },
+            onOffTop: { vm.unitScrolledOffTop($0) },
+            onUnreadAbove: { vm.reportUnreadTextAbove($0) },
+            onConsumedScrollTarget: { vm.consumeScrollTarget() }
+        )
+        .ignoresSafeArea()
         .id(index)
-    }
-
-    /// Feeds unit positions to the view model: a unit inside the viewport is
-    /// "seen"; a seen unit whose bottom edge passes above the top bar has been
-    /// read past and may credit. Only the centered (current) chapter tracks, and
-    /// only after the initial layout / resume auto-scroll has settled.
-    private func handleUnitFrame(_ unit: ReadingUnit, frame: CGRect, index: Int) {
-        guard interactionReady, index == vm.chapterIndex, pageHeight > 0 else { return }
-        let aboveViewport = frame.maxY <= topBarHeight
-        vm.reportPosition(of: unit, isAboveViewport: aboveViewport)
-        if aboveViewport {
-            vm.unitScrolledOffTop(unit)
-        } else if frame.minY < pageHeight, frame.maxY > topBarHeight {
-            vm.unitBecameVisible(unit)
-        }
-    }
-
-    /// Tall end-of-chapter spacer so the final screenful of units can scroll off
-    /// the top (and be credited) before the scroll hits its end.
-    private func chapterFooter(_ index: Int) -> some View {
-        let isLastChapter = index == vm.book.chapters.count - 1
-        return VStack(spacing: 10) {
-            Text("❧")
-                .font(.title3)
-                .foregroundStyle(.tertiary)
-            Text(isLastChapter ? "The end" : "End of chapter")
-                .font(.footnote.smallCaps())
-                .foregroundStyle(.secondary)
-            if !isLastChapter {
-                Text("Keep scrolling to finish, or swipe for the next chapter.")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 40)
-        .frame(height: max(240, pageHeight - topBarHeight), alignment: .top)
-    }
-
-    /// On first showing the resumed chapter, jump (without animation) to the unit
-    /// the reader left off at, placing it just below the top bar.
-    private func resumeIfNeeded(index: Int, proxy: ScrollViewProxy) {
-        guard index == vm.chapterIndex, !didInitialScroll else { return }
-        didInitialScroll = true
-        guard let anchor = vm.resumeUnitID else { return }
-        DispatchQueue.main.async {
-            var tx = Transaction()
-            tx.disablesAnimations = true
-            withTransaction(tx) {
-                proxy.scrollTo(anchor, anchor: UnitPoint(x: 0.5, y: 0.12))
-            }
-        }
     }
 
     private func pagerDrag(width: CGFloat) -> some Gesture {
@@ -371,31 +296,36 @@ struct ReaderView: View {
     // MARK: Bottom bar
 
     private var chapterNav: some View {
-        HStack(spacing: 8) {
-            chapterArrow("chevron.left", enabled: vm.canGoPrev) { slideChapter(forward: false) }
-            Spacer(minLength: 0)
-            VStack(spacing: 3) {
-                BalancePill(text: vm.balanceText)
-                Menu {
-                    chapterPickerContent
-                } label: {
-                    HStack(spacing: 3) {
-                        Text("Chapter \(vm.chapterIndex + 1) of \(vm.book.chapters.count)")
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 9))
+        VStack(spacing: 0) {
+            // Slim chapter reading-progress bar (replaces the in-text highlight).
+            ChapterProgressBar(progress: vm.chapterProgress)
+            HStack(spacing: 8) {
+                chapterArrow("chevron.left", enabled: vm.canGoPrev) { slideChapter(forward: false) }
+                Spacer(minLength: 0)
+                VStack(spacing: 3) {
+                    BalancePill(text: vm.balanceText)
+                    Menu {
+                        chapterPickerContent
+                    } label: {
+                        HStack(spacing: 3) {
+                            Text("Chapter \(vm.chapterIndex + 1) of \(vm.book.chapters.count)")
+                            Image(systemName: "chevron.up.chevron.down").font(.system(size: 9))
+                        }
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .contentShape(Rectangle())
                     }
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                Spacer(minLength: 0)
+                chapterArrow("chevron.right", enabled: vm.canGoNext) { slideChapter(forward: true) }
             }
-            Spacer(minLength: 0)
-            chapterArrow("chevron.right", enabled: vm.canGoNext) { slideChapter(forward: true) }
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .padding(.bottom, 2)
         }
-        .padding(.horizontal, 8)
-        .padding(.top, 6)
-        .padding(.bottom, 2)
-        .background(.bar)
+        // Extend the bar under the home indicator so scrolling text stays covered.
+        .background(.bar, ignoresSafeAreaEdges: .bottom)
     }
 
     private func chapterArrow(_ systemName: String, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -504,6 +434,24 @@ private struct UnitView: View {
         } else {
             Text(unit.text)
         }
+    }
+}
+
+/// A slim, unobtrusive chapter reading-progress indicator. Fills left→right as
+/// units in the current chapter are read (credited).
+private struct ChapterProgressBar: View {
+    let progress: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Rectangle().fill(Color.secondary.opacity(0.18))
+                Rectangle().fill(OnboardingTheme.accent)
+                    .frame(width: geo.size.width * max(0, min(1, progress)))
+            }
+        }
+        .frame(height: 3)
+        .animation(OnboardingTheme.smooth, value: progress)
     }
 }
 
