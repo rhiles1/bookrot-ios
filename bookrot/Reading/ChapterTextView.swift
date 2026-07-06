@@ -7,10 +7,9 @@ import BookrotKit
 /// of a block per unit, while each unit's character range is tracked so the
 /// scroll-to-read earning stays exactly per-unit:
 ///   • as text scrolls past the top edge, the units that crossed are reported
-///     `visible` then `offTop` (in order) — the view model's pace guard then
-///     credits them or shows the "too fast" card.
-/// Verses (labeled units) keep a numbered, non-indented layout. Read units get a
-/// soft accent highlight rather than a full recolor.
+///     `visible` then `offTop` (in order) — the view model credits them at any
+///     scroll speed.
+/// Verses (labeled units) keep a numbered, non-indented layout.
 struct ChapterTextView: UIViewRepresentable {
     let units: [ReadingUnit]
     let title: String
@@ -23,17 +22,9 @@ struct ChapterTextView: UIViewRepresentable {
     /// First-unread unit to scroll to on the initial appearance (resume). Applied
     /// once; nil for chapters reached by navigation.
     let resumeUnitID: String?
-    /// "Back to where I left off" target; consumed after the scroll is issued.
-    let scrollTarget: String?
-    /// The current chapter's first unread unit (for the "uncounted text above"
-    /// chip). A live getter, not a snapshot: within a fast scroll burst the units
-    /// just credited must be reflected immediately, or the chip flickers on.
-    let firstUnreadID: () -> String?
 
     let onVisible: (String) -> Void
     let onOffTop: (String) -> Void
-    let onUnreadAbove: (Bool) -> Void
-    let onConsumedScrollTarget: () -> Void
 
     func makeUIView(context: Context) -> PagingTextView {
         let tv = PagingTextView()
@@ -64,7 +55,6 @@ struct ChapterTextView: UIViewRepresentable {
             coord.build(units: units, title: title, bionic: bionic)
             coord.contentSignature = signature
             coord.didInitialScroll = false
-            coord.lastAppliedTarget = nil
         }
 
         // Initial resume scroll (once), only for the active chapter.
@@ -74,15 +64,6 @@ struct ChapterTextView: UIViewRepresentable {
                 DispatchQueue.main.async { coord.scroll(to: resumeUnitID, animated: false) }
             } else {
                 coord.lastTopChar = 0
-            }
-        }
-
-        // "Back to where I left off" jump (apply each time the target changes).
-        if isActive, let scrollTarget, scrollTarget != coord.lastAppliedTarget {
-            coord.lastAppliedTarget = scrollTarget
-            DispatchQueue.main.async {
-                coord.scroll(to: scrollTarget, animated: true)
-                onConsumedScrollTarget()
             }
         }
     }
@@ -97,7 +78,6 @@ struct ChapterTextView: UIViewRepresentable {
 
         var contentSignature = ""
         var didInitialScroll = false
-        var lastAppliedTarget: String?
 
         /// Character index at the top edge on the previous scroll event; crossings
         /// are computed relative to it so both forward and backward scrolls behave.
@@ -257,9 +237,7 @@ struct ChapterTextView: UIViewRepresentable {
             tv.setContentOffset(CGPoint(x: 0, y: y), animated: animated)
             if !animated {
                 isProgrammaticScroll = false
-                let top = topChar(tv)
-                lastTopChar = top
-                updateChip(topChar: top)
+                lastTopChar = topChar(tv)
             }
         }
 
@@ -277,28 +255,13 @@ struct ChapterTextView: UIViewRepresentable {
                 }
             }
 
-            updateChip(topChar: newTop)
             lastTopChar = newTop
         }
 
         func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
             guard let tv = textView else { return }
             isProgrammaticScroll = false
-            let top = topChar(tv)
-            lastTopChar = top
-            // A jump suppresses live scroll events, so refresh the chip here.
-            updateChip(topChar: top)
-        }
-
-        /// Resume chip: is the first unread unit now above the top edge? Reads the
-        /// live first-unread id so units credited earlier in this same scroll
-        /// event are already accounted for (no flicker as you read normally).
-        private func updateChip(topChar top: Int) {
-            if let fu = parent.firstUnreadID(), let r = rangeByID[fu] {
-                parent.onUnreadAbove(r.upperBound <= top)
-            } else {
-                parent.onUnreadAbove(false)
-            }
+            lastTopChar = topChar(tv)
         }
     }
 }

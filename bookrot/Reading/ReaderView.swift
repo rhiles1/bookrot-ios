@@ -51,15 +51,6 @@ struct ReaderView: View {
         .toolbar(.hidden, for: .navigationBar, .tabBar)
         // Re-enable the system's interactive swipe-back (left edge → exit book).
         .background(InteractiveSwipeBack())
-        .overlay(alignment: .top) {
-            if vm.showPaceWarning {
-                paceWarningCard
-            } else if vm.unreadTextAbove {
-                resumeChip
-            }
-        }
-        .animation(OnboardingTheme.smooth, value: vm.showPaceWarning)
-        .animation(OnboardingTheme.smooth, value: vm.unreadTextAbove)
         .sheet(isPresented: $showSummary) {
             BookSummarySheet(book: vm.book) { vm.restart() }
         }
@@ -208,12 +199,8 @@ struct ReaderView: View {
             topInset: topBarHeight,
             bottomInset: bottomBarHeight,
             resumeUnitID: active ? initialResumeID : nil,
-            scrollTarget: active ? vm.pendingScrollTarget : nil,
-            firstUnreadID: { vm.firstUnreadID },
             onVisible: { vm.unitBecameVisible($0) },
-            onOffTop: { vm.unitScrolledOffTop($0) },
-            onUnreadAbove: { vm.reportUnreadTextAbove($0) },
-            onConsumedScrollTarget: { vm.consumeScrollTarget() }
+            onOffTop: { vm.unitScrolledOffTop($0) }
         )
         .ignoresSafeArea()
         .id(index)
@@ -340,101 +327,6 @@ struct ReaderView: View {
         .disabled(!enabled)
     }
 
-    /// Non-blocking card shown while the pace guard is rejecting credits: the
-    /// user scrolled text off screen faster than a human could read it. Offers
-    /// a one-tap jump back to the first uncounted passage; auto-dismisses
-    /// after a quiet period.
-    private var paceWarningCard: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "hare.fill")
-                    .foregroundStyle(OnboardingTheme.accent)
-                Text("Too fast to count")
-                    .font(.headline)
-            }
-            Text("You scrolled past text faster than anyone can read, so it didn't bank minutes. Unhighlighted passages haven't counted yet.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 8) {
-                Button {
-                    vm.jumpToFirstUnread()
-                } label: {
-                    Text("Back to where I left off")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(OnboardingTheme.accent)
-                Button("Keep going") { vm.dismissPaceWarning() }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 18).fill(.regularMaterial))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(OnboardingTheme.accent.opacity(0.35)))
-        .padding(.horizontal, 24)
-        .padding(.top, topBarHeight + 10)
-        .transition(.move(edge: .top).combined(with: .opacity))
-    }
-
-    /// Floating chip shown whenever uncounted text sits above the viewport
-    /// (e.g. after dismissing the card, or after deliberately flinging ahead).
-    /// Tapping jumps back to the first unread passage.
-    private var resumeChip: some View {
-        Button {
-            vm.jumpToFirstUnread()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "arrow.up")
-                Text("Uncounted text above")
-            }
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(OnboardingTheme.accent)
-            .padding(.horizontal, 14).padding(.vertical, 9)
-            .background(Capsule().fill(.regularMaterial))
-            .overlay(Capsule().strokeBorder(OnboardingTheme.accent.opacity(0.35)))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .padding(.top, topBarHeight + 8)
-        .transition(.move(edge: .top).combined(with: .opacity))
-    }
-}
-
-private struct UnitView: View {
-    let unit: ReadingUnit
-    let read: Bool
-    let bionic: Bool
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if let label = unit.label {
-                Text(label).font(.caption2.weight(.bold))
-                    .foregroundStyle(OnboardingTheme.accent).baselineOffset(2)
-            }
-            unitText
-                .font(.system(.body, design: .serif))
-                .multilineTextAlignment(.leading)
-                .foregroundStyle(read ? OnboardingTheme.accent : Color.primary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 6).padding(.horizontal, 8)
-        .animation(OnboardingTheme.smooth, value: read)
-    }
-
-    @ViewBuilder
-    private var unitText: some View {
-        if bionic {
-            Text(BionicText.attributed(
-                unit.text,
-                boldFont: BionicText.boldFont(textStyle: .body)))
-        } else {
-            Text(unit.text)
-        }
-    }
 }
 
 /// A slim, unobtrusive chapter reading-progress indicator. Fills left→right as
