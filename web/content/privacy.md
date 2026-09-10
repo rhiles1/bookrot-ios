@@ -1,26 +1,28 @@
 # Privacy Policy
 
-**Last updated: June 2026**
+**Last updated: September 10, 2026**
 
 This Privacy Policy explains how bookrot ("bookrot," "we," "us") handles
 information when you use the bookrot iOS app (the "App"). bookrot is designed to
-be **private by default**: it runs locally on your device and does not have user
-accounts, servers, or analytics in this version.
+keep reading and Screen Time activity on your device. The App has no sign-in.
+Apple and RevenueCat process purchase information to provide subscriptions.
 
 ## The short version
 
-- We do **not** collect, sell, or share your personal data.
+- We do **not** sell your personal data.
 - We do **not** track you across apps or websites.
 - Your reading activity, settings, and chosen blocked apps stay **on your
   device**.
-- Purchases are handled by **Apple**, not by us.
+- Payments are handled by **Apple**. **RevenueCat** validates purchases, manages
+  subscription access, and provides subscription analytics.
 
-## Information we do not collect
+## Information that stays on your device
 
-bookrot has no backend and no sign-in. We do not collect your name, email,
-contacts, location, advertising identifier, or usage analytics. The name you may
-enter during onboarding is stored only on your device for personalization and is
-never transmitted to us.
+bookrot has no sign-in. The name entered during onboarding, your reading
+progress, and your selected blocked apps are stored on your device and are not
+sent to RevenueCat. We do not collect your contacts, location, or advertising
+identifier. An Apple Account email used for payment is not a bookrot account
+and is not used by the App as a RevenueCat customer identifier.
 
 ## Screen Time and the apps you choose to block
 
@@ -49,12 +51,29 @@ With your permission, bookrot may send local notifications (for example, a nudge
 from the block screen). These are generated on your device; we do not operate a
 push server and do not collect notification data.
 
-## Purchases
+## Purchase information we collect through RevenueCat
 
 bookrot offers subscriptions through Apple's
 In-App Purchase system. **Apple** processes your payment and manages your
 subscription; we do not receive your payment card details. Apple's handling of
 your purchase information is governed by Apple's privacy policy.
+
+We use **RevenueCat** to validate purchase history, determine subscription
+access, restore purchases, and provide subscription management and analytics.
+RevenueCat processes purchase and subscription records, an automatically
+generated anonymous app user identifier, and technical purchase context such as
+app version, platform, locale, and currency. We do not connect this identifier
+to the name entered during onboarding or to a bookrot account. We do not use
+this information for advertising or tracking across other companies' apps.
+
+For RevenueCat's handling of this information, see
+[RevenueCat's Privacy Policy](https://www.revenuecat.com/privacy/).
+
+## Support requests
+
+If you email **bookrot6@gmail.com**, we receive your email address and the
+information you choose to include in your message. We use this information to
+respond to your request. Do not send passwords or payment card details.
 
 ## Children
 
@@ -63,8 +82,13 @@ personal information from children.
 
 ## Data retention and deletion
 
-Because bookrot stores data only on your device, you can remove all of it at any
-time by deleting the App. There is no server-side data for us to delete.
+You can remove locally stored reading activity and settings by deleting the App.
+Deleting the App does not cancel an Apple subscription or automatically erase
+purchase records held by Apple or RevenueCat. Manage subscriptions in your
+Apple Account settings. For questions or requests concerning purchase data
+processed for bookrot, contact us at **bookrot6@gmail.com**. Purchase records may
+need to be retained to provide subscription access, prevent fraud, or meet legal
+obligations.
 
 ## Changes to this policy
 

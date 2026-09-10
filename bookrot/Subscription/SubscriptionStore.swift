@@ -1,168 +1,180 @@
 import Foundation
+import Observation
+import RevenueCat
 import StoreKit
 import BookrotKit
 
-/// StoreKit 2 wrapper: loads the three products, runs purchases/restore, tracks
-/// the live entitlement, and listens for transaction updates. The whole app's
-/// access gate reads `isEntitled` from here.
+/// RevenueCat owns StoreKit transactions. Only bookrot_pro grants app access.
 @MainActor
 @Observable
 final class SubscriptionStore {
-
-    /// Loaded products, sorted in tier display order (yearly, monthly).
-    private(set) var products: [Product] = []
-
-    /// Product IDs the user is currently entitled to. Any active entitlement
-    /// counts, including the legacy lifetime unlock no longer offered for sale.
-    private(set) var purchasedProductIDs: Set<String> = []
-
-    /// Intro-offer eligibility per product (the free trial only shows when true).
-    private(set) var introEligibility: [String: Bool] = [:]
-
-    /// True once we've evaluated entitlements at least once, so the root gate
-    /// doesn't flash a paywall at entitled users while StoreKit warms up.
-    private(set) var entitlementsLoaded = false
-
-    private(set) var isWorking = false
-    private(set) var lastErrorMessage: String?
-
-    private var updatesTask: Task<Void, Never>?
-
+    static let entitlementID = "bookrot_pro"
     static let productIDs = SubscriptionTier.allCases.map(\.productID)
 
-    /// Access is granted when the user holds any active entitlement.
-    var isEntitled: Bool { !purchasedProductIDs.isEmpty }
+    private(set) var customerInfo: CustomerInfo?
+    private(set) var offering: Offering?
+    private(set) var entitlementsLoaded = false
+    private(set) var isLoadingOffering = false
+    private(set) var isWorking = false
+    private(set) var lastErrorMessage: String?
+    private(set) var offeringError: String?
+    private(set) var configurationError: String?
+    var notice: String?
+    private var isRefreshingEntitlements = false
 
-    /// Begin listening for transactions and load products + entitlements. Safe to
-    /// call once on launch.
-    func start() async {
-        if updatesTask == nil {
-            updatesTask = listenForTransactions()
-        }
-        await loadProducts()
-        await refreshEntitlements()
-        await refreshIntroEligibility()
+    var isEntitled: Bool {
+        customerInfo?.entitlements[Self.entitlementID]?.isActive == true
     }
 
-    func loadProducts() async {
+    /// Configure synchronously before SwiftUI can construct RevenueCatUI views.
+    init() {
+        guard !Purchases.isConfigured else { return }
+        let key = (Bundle.main.object(forInfoDictionaryKey: "RevenueCatAPIKey") as? String ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else {
+            configurationError = "Purchases are not configured. Set REVENUECAT_API_KEY in the app's build settings."
+            return
+        }
+        #if DEBUG
+        Purchases.logLevel = .debug
+        #else
+        guard key.hasPrefix("appl_") else {
+            configurationError = "Release builds require the RevenueCat Apple public SDK key."
+            return
+        }
+        Purchases.logLevel = .warn
+        #endif
+        Purchases.configure(withAPIKey: key)
+    }
+
+    /// The root view owns this structured task, cancelling the stream on removal.
+    func start() async {
+        guard configurationError == nil else { return }
+        async let info: Void = refreshEntitlements()
+        async let catalog: Void = loadOffering()
+        _ = await (info, catalog)
+        for await info in Purchases.shared.customerInfoStream {
+            guard !Task.isCancelled else { return }
+            accept(info)
+        }
+    }
+
+    func refreshEntitlements() async {
+        guard configurationError == nil, !isRefreshingEntitlements else { return }
+        isRefreshingEntitlements = true
+        defer { isRefreshingEntitlements = false }
         do {
-            let loaded = try await Product.products(for: Self.productIDs)
-            products = loaded.sorted { Self.order($0.id) < Self.order($1.id) }
+            var info = try await Purchases.shared.customerInfo()
+            // Import existing StoreKit subscribers before showing the new
+            // RevenueCat gate. Sync once per anonymous customer, never restore
+            // automatically or trust local state as a RevenueCat entitlement.
+            let migrationKey = "revenueCatMigration.v1.\(Purchases.shared.appUserID)"
+            let usesAppleStore = (Bundle.main.object(forInfoDictionaryKey: "RevenueCatAPIKey") as? String)?.hasPrefix("appl_") == true
+            if usesAppleStore,
+               info.entitlements[Self.entitlementID]?.isActive != true,
+               !UserDefaults.standard.bool(forKey: migrationKey) {
+                for await result in StoreKit.Transaction.currentEntitlements {
+                    guard case .verified(let transaction) = result,
+                          transaction.revocationDate == nil,
+                          transaction.expirationDate.map({ $0 > Date() }) ?? true else { continue }
+                    info = try await Purchases.shared.syncPurchases()
+                    // Retry after failure; never mark an unsuccessful sync done.
+                    UserDefaults.standard.set(true, forKey: migrationKey)
+                    break
+                }
+            }
+            accept(info)
         } catch {
+            // Keep the last known access on a transient failure. An initial
+            // failure stays unknown, with retry UI instead of an incorrect gate.
             lastErrorMessage = error.localizedDescription
         }
     }
 
-    func product(for tier: SubscriptionTier) -> Product? {
-        products.first { $0.id == tier.productID }
+    func accept(_ info: CustomerInfo) {
+        customerInfo = info
+        entitlementsLoaded = true
+        lastErrorMessage = nil
     }
 
-    /// Live, localized price for a tier, falling back to the static string until
-    /// products load.
-    func priceText(for tier: SubscriptionTier) -> String {
-        guard let product = product(for: tier) else { return tier.priceText }
-        switch tier {
-        case .monthly: return "\(product.displayPrice) / month"
-        case .yearly: return "\(product.displayPrice) / year"
+    func loadOffering() async {
+        guard configurationError == nil, !isLoadingOffering else { return }
+        isLoadingOffering = true
+        offeringError = nil
+        defer { isLoadingOffering = false }
+        do {
+            let current = try await Purchases.shared.offerings().current
+            guard let current, !current.availablePackages.isEmpty else {
+                offeringError = "No plans are available right now. Please try again later."
+                return
+            }
+            offering = current
+        } catch {
+            offeringError = error.localizedDescription
         }
     }
 
-    // MARK: Purchase / restore
-
+    /// For custom SwiftUI purchase buttons; RevenueCatUI handles its own purchases.
     @discardableResult
     func purchase(tier: SubscriptionTier) async -> Bool {
-        guard let product = product(for: tier) else {
-            lastErrorMessage = "That option isn't available right now."
+        guard configurationError == nil, !isWorking else { return false }
+        // Packages keep Test Store and Apple product identifiers independent.
+        let package = switch tier {
+        case .yearly: offering?.annual
+        case .monthly: offering?.monthly
+        }
+        guard let package else {
+            notice = "That option isn't available right now. Please try again later."
             return false
         }
-        return await purchase(product)
-    }
-
-    @discardableResult
-    func purchase(_ product: Product) async -> Bool {
         isWorking = true
+        notice = nil
         defer { isWorking = false }
         do {
-            let result = try await product.purchase()
-            switch result {
-            case .success(let verification):
-                let transaction = try Self.checkVerified(verification)
-                await transaction.finish()
-                await refreshEntitlements()
-                await refreshIntroEligibility()
-                return isEntitled
-            case .userCancelled, .pending:
-                return false
-            @unknown default:
-                return false
+            let result = try await Purchases.shared.purchase(package: package)
+            accept(result.customerInfo)
+            guard !result.userCancelled else { return false }
+            if !isEntitled {
+                notice = "The purchase completed, but bookrot Pro is not active yet. Try Restore Purchases or contact support."
             }
+            return isEntitled
         } catch {
-            lastErrorMessage = error.localizedDescription
+            report(error)
             return false
         }
     }
 
     func restore() async {
+        guard configurationError == nil, !isWorking else { return }
         isWorking = true
+        notice = nil
         defer { isWorking = false }
-        try? await AppStore.sync()
-        await refreshEntitlements()
-        await refreshIntroEligibility()
-    }
-
-    // MARK: Entitlements
-
-    func refreshEntitlements() async {
-        var ids = Set<String>()
-        for await result in Transaction.currentEntitlements {
-            guard let transaction = try? Self.checkVerified(result) else { continue }
-            if transaction.revocationDate == nil {
-                ids.insert(transaction.productID)
-            }
-        }
-        purchasedProductIDs = ids
-        entitlementsLoaded = true
-    }
-
-    func refreshIntroEligibility() async {
-        var next: [String: Bool] = [:]
-        for product in products {
-            guard let info = product.subscription else { continue }
-            next[product.id] = await info.isEligibleForIntroOffer
-        }
-        introEligibility = next
-    }
-
-    /// True when the user should still see the free-trial offer for a tier.
-    func showsFreeTrial(for tier: SubscriptionTier) -> Bool {
-        guard tier.hasFreeTrial else { return false }
-        // Default to the configured offer until eligibility resolves.
-        return introEligibility[tier.productID] ?? true
-    }
-
-    // MARK: Helpers
-
-    private func listenForTransactions() -> Task<Void, Never> {
-        Task(priority: .background) { [weak self] in
-            for await update in Transaction.updates {
-                guard let self else { continue }
-                if let transaction = try? Self.checkVerified(update) {
-                    await transaction.finish()
-                    await self.refreshEntitlements()
-                    await self.refreshIntroEligibility()
-                }
-            }
+        do {
+            restored(try await Purchases.shared.restorePurchases())
+        } catch {
+            report(error)
         }
     }
 
-    private nonisolated static func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
-        switch result {
-        case .unverified(_, let error): throw error
-        case .verified(let safe): return safe
-        }
+    func restored(_ info: CustomerInfo) {
+        accept(info)
+        notice = isEntitled ? "Your bookrot Pro access has been restored."
+            : "No active bookrot Pro purchase was found for this account."
     }
 
-    private static func order(_ productID: String) -> Int {
-        SubscriptionTier.allCases.firstIndex { $0.productID == productID } ?? .max
+    func report(_ error: Error) {
+        let purchaseError = error as NSError
+        guard purchaseError.domain == ErrorCode.errorDomain else {
+            notice = error.localizedDescription
+            return
+        }
+        switch purchaseError.code {
+        case ErrorCode.purchaseCancelledError.rawValue:
+            break
+        case ErrorCode.paymentPendingError.rawValue:
+            notice = "Your purchase is awaiting approval. Access will update when the purchase completes."
+        default:
+            notice = error.localizedDescription
+        }
     }
 }

@@ -5,7 +5,7 @@ import Foundation
 /// freemium tier can be added later without rework.
 public enum AppConfig {
     /// v1 ships a hard paywall after onboarding: the core loop requires an
-    /// active subscription. Real StoreKit entitlement check arrives in M7.
+    /// active bookrot_pro entitlement, checked through RevenueCat.
     public static let hardPaywall = true
 
     /// True once the Family Controls entitlement + capability are live on the

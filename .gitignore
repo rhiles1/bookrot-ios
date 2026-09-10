@@ -22,3 +22,7 @@ content/.cache/
 
 # macOS
 .DS_Store
+
+# Keep the app SDK resolution reproducible.
+!bookrot.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+.vercel

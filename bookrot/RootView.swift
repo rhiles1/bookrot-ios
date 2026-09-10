@@ -13,6 +13,7 @@ struct RootView: View {
         && !UserDefaults.standard.bool(forKey: "replayOnboarding")
 
     @State private var store = SubscriptionStore()
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("settings.appearance") private var appearance: AppAppearance = .system
 
     var body: some View {
@@ -35,6 +36,17 @@ struct RootView: View {
         .environment(store)
         .preferredColorScheme(appearance.colorScheme)
         .task { await store.start() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await store.refreshEntitlements() } }
+        }
+        .alert("Purchases", isPresented: Binding(
+            get: { store.notice != nil },
+            set: { if !$0 { store.notice = nil } }
+        )) {
+            Button("OK") { store.notice = nil }
+        } message: {
+            Text(store.notice ?? "")
+        }
     }
 
     private var entitlementSplash: some View {
@@ -42,7 +54,15 @@ struct RootView: View {
             Image(systemName: "books.vertical.fill")
                 .font(.system(size: 44))
                 .foregroundStyle(OnboardingTheme.accent)
-            ProgressView()
+            if let error = store.configurationError ?? store.lastErrorMessage {
+                Text("Unable to check bookrot Pro access").font(.headline)
+                Text(error).font(.footnote).multilineTextAlignment(.center)
+                if store.configurationError == nil {
+                    Button("Try again") { Task { await store.refreshEntitlements() } }
+                }
+            } else {
+                ProgressView()
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -58,11 +78,8 @@ struct RootView: View {
     private var gated: Bool {
         guard AppConfig.hardPaywall, store.entitlementsLoaded, !store.isEntitled else { return false }
         #if DEBUG
-        // Debug hooks for simulator testing: `-skipPaywall 1` bypasses the gate,
-        // and when no products load (no StoreKit config / no network) we don't
-        // lock the app out of testing.
+        // Explicit developer bypass; a failed product load never grants access.
         if UserDefaults.standard.bool(forKey: "skipPaywall") { return false }
-        if store.products.isEmpty { return false }
         #endif
         return true
     }

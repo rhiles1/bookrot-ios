@@ -6,7 +6,6 @@ import FamilyControls
 @Observable
 final class OnboardingViewModel {
     var answers: OnboardingAnswers
-    var selectedTier: SubscriptionTier = .yearly
     private(set) var index: Int = 0
 
     /// Apps the user chooses to lock (real Family Controls selection). Persisted

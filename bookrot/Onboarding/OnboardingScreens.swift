@@ -387,23 +387,6 @@ struct ScienceScreen: View {
     }
 }
 
-// MARK: - Paywall (real StoreKit; purchase driven by the container CTA)
-
-struct PaywallScreen: View {
-    @Binding var selectedTier: SubscriptionTier
-
-    var body: some View {
-        OnboardingScaffold(title: "Unlock bookrot",
-                           subtitle: "Pick a plan to keep your apps locked until you read.") {
-            VStack(spacing: 16) {
-                PaywallTierList(selectedTier: $selectedTier)
-                PaywallLegalFooter()
-            }
-            .padding(.top, 8)
-        }
-    }
-}
-
 // MARK: - Number formatting helpers
 
 extension Double {

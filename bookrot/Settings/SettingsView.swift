@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import StoreKit
+import RevenueCatUI
 import BookrotKit
 import FamilyControls
 
@@ -10,6 +11,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(SubscriptionStore.self) private var store
     @State private var showManageSubscriptions = false
+    @State private var showCustomerCenter = false
     @AppStorage("settings.bionicReading") private var bionicReading = false
     @AppStorage("settings.appearance") private var appearance: AppAppearance = .system
 
@@ -152,6 +154,8 @@ struct SettingsView: View {
                         Task { await store.restore() }
                     }
                     .disabled(store.isWorking)
+                    Button("Customer Center") { showCustomerCenter = true }
+                        .disabled(store.configurationError != nil)
                     Button("Manage Subscription") { showManageSubscriptions = true }
                     Link("Terms of Use", destination: AppConfig.termsOfUseURL)
                     Link("Privacy Policy", destination: AppConfig.privacyPolicyURL)
@@ -197,6 +201,13 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .sheet(isPresented: $showCustomerCenter, onDismiss: {
+                Task { await store.refreshEntitlements() }
+            }) {
+                CustomerCenterView()
+                    .onCustomerCenterRestoreCompleted { info in store.restored(info) }
+                    .onCustomerCenterRestoreFailed { error in store.report(error) }
+            }
             .familyActivityPicker(isPresented: $vm.presentPicker, selection: $vm.selection)
             .onChange(of: vm.selection) { vm.persistSelection() }
             .onAppear { vm.refresh() }

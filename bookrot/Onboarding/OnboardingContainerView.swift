@@ -21,8 +21,10 @@ struct OnboardingContainerView: View {
                     insertion: .move(edge: .trailing).combined(with: .opacity),
                     removal: .move(edge: .leading).combined(with: .opacity)
                 ))
-            PrimaryButton(title: ctaTitle, enabled: vm.canContinue && !working && !store.isWorking) {
-                handleContinue()
+            if vm.step != .paywall || store.isEntitled {
+                PrimaryButton(title: ctaTitle, enabled: vm.canContinue && !working && !store.isWorking) {
+                    handleContinue()
+                }
             }
         }
         .padding(OnboardingTheme.screenPadding)
@@ -33,7 +35,7 @@ struct OnboardingContainerView: View {
         guard vm.step == .paywall else { return vm.continueTitle }
         if working || store.isWorking { return "Please wait…" }
         if store.isEntitled { return "Start reading" }
-        return store.showsFreeTrial(for: vm.selectedTier) ? "Start 7-day free trial" : "Subscribe"
+        return "Choose a plan"
     }
 
     private var header: some View {
@@ -159,7 +161,12 @@ struct OnboardingContainerView: View {
                 message: "Get gentle reminders to read and unlock your apps."
             )
         case .paywall:
-            PaywallScreen(selectedTier: $vm.selectedTier)
+            if store.isEntitled {
+                OnboardingHero(systemImage: "checkmark.seal.fill", title: "bookrot Pro is ready",
+                               message: "Your access is active. Let's start reading.")
+            } else {
+                PaywallView()
+            }
         }
     }
 
@@ -180,14 +187,7 @@ struct OnboardingContainerView: View {
                 vm.advance()
             }
         case .paywall:
-            // Already unlocked (e.g. restored) — just finish onboarding.
-            if store.isEntitled { vm.advance(); return }
-            working = true
-            Task {
-                let purchased = await store.purchase(tier: vm.selectedTier)
-                working = false
-                if purchased { vm.advance() }
-            }
+            if store.isEntitled { vm.advance() }
         default:
             vm.advance()
         }

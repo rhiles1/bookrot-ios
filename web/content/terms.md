@@ -1,6 +1,6 @@
 # Terms of Use
 
-**Last updated: June 2026**
+**Last updated: September 10, 2026**
 
 These Terms of Use ("Terms") govern your use of the bookrot iOS app (the "App")
 provided by bookrot ("we," "us"). By downloading or using the App, you agree to
@@ -26,11 +26,13 @@ unsupported devices or configurations.
 bookrot offers auto-renewable subscriptions via Apple In-App Purchase:
 
 - **Monthly** — billed every month.
-- **Yearly** — billed every year, including a **7-day free trial** for new
-  subscribers.
+- **Yearly** — billed every year, including a **7-day free trial** for eligible
+  subscribers. Apple determines trial eligibility.
 
 Prices are shown in the App in your local currency. Payment is charged to your
-Apple Account at confirmation of purchase. **Auto-renewable subscriptions renew
+Apple Account at confirmation of purchase or when an eligible free trial ends.
+After the trial, the annual plan renews at the annual price shown before purchase.
+**Auto-renewable subscriptions renew
 automatically** unless cancelled at least 24 hours before the end of the current
 period. You can manage or cancel subscriptions in your Apple Account settings.
 If a free trial is offered, any unused portion is forfeited when you purchase a
