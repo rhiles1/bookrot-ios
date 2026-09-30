@@ -26,6 +26,7 @@ export default function Home() {
       </section>
       <footer className={styles.footer}>
         © {new Date().getFullYear()} bookrot · bookrot6@gmail.com
+        <p><Link href="/pedometer/support">Pedometer# support &amp; privacy</Link></p>
       </footer>
     </main>
   );

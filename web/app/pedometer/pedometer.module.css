@@ -1,0 +1,11 @@
+.topbar,
+.footer {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.topbar a[aria-current="page"] {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
